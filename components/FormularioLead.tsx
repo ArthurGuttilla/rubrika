@@ -10,7 +10,7 @@ const PERFIS = [["estudante", "Estudante"], ["professor", "Professor(a)"], ["ges
 const FOCO = "outline-none focus:border-rubrika-700 focus:ring-3 focus:ring-rubrika-300";
 
 const entrada = (erro = false, ok = false) =>
-  `h-[52px] w-full min-w-0 rounded-md bg-white/70 px-4 text-base transition-[border-color,box-shadow] ${FOCO} ${erro ? "treme border-2 border-rubrika-700" : ok ? "border border-malaquita pr-11" : "border border-pergaminho-escuro"}`;
+  `h-[52px] w-full min-w-0 rounded-md bg-velino px-4 text-base transition-[border-color,box-shadow] ${FOCO} ${erro ? "treme border-2 border-rubrika-700" : ok ? "border border-malaquita pr-11" : "border border-pergaminho-escuro"}`;
 
 const Erro = ({ id, children }: { id: string; children?: string }) => (
   <p id={`${id}-erro`} aria-live="polite" className="text-[14px] leading-snug text-rubrika-700">{children && <span className="block pt-1.5">⚠ {children}</span>}</p>
@@ -30,7 +30,7 @@ function Campo({ id, rotulo, opcional, erro, ok, children, abaixo }: { id: strin
   );
 }
 
-export function FormularioLead() {
+export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
   const [fim, setFim] = useState<null | { nome: string; teste: boolean }>(null);
   const [geral, setGeral] = useState("");
   const { register, handleSubmit, watch, setValue, setError, trigger, formState: { errors, touchedFields, isSubmitting } } = useForm<LeadEntrada, unknown, Lead>({
@@ -50,7 +50,10 @@ export function FormularioLead() {
     try {
       const res = await fetch("/api/lista-de-espera", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
       const j = (await res.json()) as { ok: boolean; teste?: boolean; mensagem?: string; campo?: keyof LeadEntrada };
-      if (j.ok) setFim({ nome: d.nome.split(" ")[0], teste: Boolean(j.teste) });
+      if (j.ok) {
+        setFim({ nome: d.nome.split(" ")[0], teste: Boolean(j.teste) });
+        aoEnviar?.();
+      }
       else if (j.campo) setError(j.campo, { message: j.mensagem }, { shouldFocus: true });
       else setGeral(j.mensagem ?? "Algo deu errado. Tente de novo.");
     } catch {
@@ -60,9 +63,9 @@ export function FormularioLead() {
 
   if (fim)
     return (
-      <div role="status" className="vidro grid min-h-[420px] place-content-center justify-items-center gap-5 rounded-xl p-10 text-center shadow-3">
+      <div role="status" className="grid min-h-[420px] bg-white place-content-center justify-items-center gap-5 rounded-xl p-10 text-center shadow-3">
         <Lacre className="carimbo" tamanho={132} />
-        <p className="h3 font-display">Pronto, {fim.nome}.</p>
+        <p className="h3">Pronto, {fim.nome}.</p>
         <p className="max-w-[36ch] text-sepia">
           {fim.teste ? "Os dados passaram na validação, mas este é o modo de teste: nada foi salvo." : "Você está na lista de espera. Avisamos quando a Rubrika abrir."}
         </p>
@@ -73,7 +76,7 @@ export function FormularioLead() {
   const { onChange: aoTelefone, ...telefone } = register("telefone");
 
   return (
-    <form onSubmit={enviar} noValidate className="vidro relative flex flex-col gap-5 rounded-xl p-5 shadow-3 sm:p-9">
+    <form onSubmit={enviar} noValidate className="relative flex flex-col gap-5 rounded-xl bg-white p-5 shadow-3 sm:p-9">
       <Campo id="nome" rotulo="Nome completo" erro={errors.nome?.message} ok={ok("nome")}>
         <input {...register("nome")} {...aria("nome")} autoComplete="name" className={entrada(!!errors.nome, ok("nome"))} />
       </Campo>

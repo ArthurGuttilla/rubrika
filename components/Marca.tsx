@@ -8,9 +8,9 @@ export function Simbolo({ className }: { className?: string }) {
 export function Logotipo() {
   return (
     <span className="inline-flex items-center gap-2">
-      <Simbolo className="h-6 w-auto text-rubrika-700" />
-      <span className="font-display text-[22px] leading-none tracking-tight">
-        Rubrika<span className="font-mono text-[13px] text-rubrika-700">.AI</span>
+      <Simbolo className="h-6 w-auto text-viva" />
+      <span className="font-logo text-[22px] leading-none tracking-tight">
+        Rubrika<span className="font-mono text-[13px] text-rubrika-300">.AI</span>
       </span>
     </span>
   );

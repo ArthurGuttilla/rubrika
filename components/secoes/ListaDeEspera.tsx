@@ -1,18 +1,22 @@
-import Link from "next/link";
+"use client";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import { FormularioLead } from "../FormularioLead";
-import { Marcado } from "../Titulo";
+import { Tinta } from "../Tinta";
+
+const CenaTinteiros = dynamic(() => import("../tres/Palco3D").then((m) => m.CenaTinteiros), { ssr: false });
 
 export function ListaDeEspera() {
+  const [pulo, setPulo] = useState(false);
   return (
-    <section id="lista" className="secao overflow-clip bg-pergaminho">
-      <div aria-hidden className="aura absolute inset-0" style={{ background: "radial-gradient(40% 35% at 18% 88%, rgba(184,137,59,.15), transparent 70%), radial-gradient(90% 80% at 62% 45%, rgba(227,169,178,.6) 0%, #f6e4e6 45%, #f5eee3 85%)" }} />
-      <div className="folio relative grid gap-12 lg:grid-cols-[1fr_560px] lg:gap-20">
-        <div className="lg:sticky lg:top-36 lg:self-start">
-          <h2 className="h1">Vamos reescrever a <Marcado>sua sala de aula?</Marcado></h2>
-          <p className="corpo-l mt-8 max-w-[40ch]">Professores, alunos e escolas da lista serão os primeiros a experimentar a Rubrika.</p>
-          <p className="mt-6"><Link href="/beneficios" className="link-tinta">Ver benefícios para educação →</Link></p>
+    <section id="lista" className="secao bg-rubrika-100">
+      <div className="folio grid items-start gap-12 lg:grid-cols-[1fr_560px] lg:gap-20">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <h2 className="h1">Vamos reescrever a sua <Tinta tipo="duplo" grosso={10} className="whitespace-nowrap">sala de aula?</Tinta></h2>
+          <p className="corpo-l mt-10 max-w-[40ch]">Professores, alunos e escolas da lista serão os primeiros a experimentar a Rubrika.</p>
+          <div className="mt-4 h-[230px] lg:h-[min(34vh,340px)]"><CenaTinteiros pulo={pulo} /></div>
         </div>
-        <FormularioLead />
+        <FormularioLead aoEnviar={() => setPulo(true)} />
       </div>
     </section>
   );
