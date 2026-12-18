@@ -1,4 +1,3 @@
-import { resolveMx } from "node:dns/promises";
 import { tr, type Idioma } from "./idioma";
 
 const DESCARTAVEIS = new Set(["mailinator.com", "10minutemail.com", "guerrillamail.com", "tempmail.com", "temp-mail.org", "yopmail.com", "trashmail.com", "sharklasers.com"]);
@@ -15,18 +14,21 @@ export function excedeu(chave: string) {
   return t.length > 12;
 }
 
+// Consulta o MX por DNS sobre HTTPS, que funciona igual no Node e no Worker da Cloudflare.
 async function dominioRecebeEmail(dominio: string) {
   try {
-    const prazo = new Promise<never>((_, rej) => setTimeout(() => rej(new Error("prazo")), 3000));
-    return (await Promise.race([resolveMx(dominio), prazo])).some((m) => m.exchange);
-  } catch (e) {
-    const cod = (e as NodeJS.ErrnoException).code;
-    return cod !== "ENOTFOUND" && cod !== "ENODATA"; // falha de rede não pune a pessoa
+    const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(dominio)}&type=MX`, { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(3000) });
+    if (!r.ok) return true;
+    const d = (await r.json()) as { Status: number; Answer?: { type: number }[] };
+    if (d.Status === 3) return false; // NXDOMAIN: o domínio não existe
+    return d.Status !== 0 || (d.Answer ?? []).some((a) => a.type === 15);
+  } catch {
+    return true; // falha de rede não pune a pessoa
   }
 }
 
 export const erro = (status: number, mensagem: string, campo?: string) => Response.json({ ok: false, mensagem, campo }, { status });
-export const ipDe = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "desconhecido";
+export const ipDe = (req: Request) => req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "desconhecido";
 
 /** Devolve a resposta de erro do e-mail, ou null se o endereço pode receber mensagens. */
 export async function confereEmail(email: string, l: Idioma) {
