@@ -21,15 +21,23 @@ export const telefoneE164 = (numero: string, pais: string) => {
 
 export const pedeResponsavel = (perfil?: string | null, nivel?: string) => perfil === "estudante" && (nivel === "fundamental" || nivel === "medio");
 
+const nome = z
+  .string()
+  .transform((s) => s.trim().replace(/\s+/g, " "))
+  .refine((v) => v.length >= 3 && v.length <= 80 && /^[\p{L}'’-]+(?: [\p{L}'’-]+)+$/u.test(v) && !NOMES_DE_TESTE.test(v), "Conta pra gente seu nome e sobrenome.");
+const email = z.string().trim().toLowerCase().max(254).pipe(z.email("Esse e-mail parece incompleto."));
+const pais = z.enum(["BR", "PT", "AO", "MZ", "AR", "US"]);
+
+const erroTelefone = (telefone: string, p: string) =>
+  p === "BR" && telefone.replace(/\D/g, "").length === 10 ? "Esse número não parece ser de celular." : p === "BR" ? "Confira o DDD e o número, com o 9 na frente." : "Confira o número do celular.";
+const temTelefone = { when: ({ value }: { value: unknown }) => typeof value === "object" && value !== null && typeof (value as Record<string, unknown>).telefone === "string" };
+
 /** O mesmo esquema valida no navegador e no servidor. */
 export const leadSchema = z
   .object({
-    nome: z
-      .string()
-      .transform((s) => s.trim().replace(/\s+/g, " "))
-      .refine((v) => v.length >= 3 && v.length <= 80 && /^[\p{L}'’-]+(?: [\p{L}'’-]+)+$/u.test(v) && !NOMES_DE_TESTE.test(v), "Conta pra gente seu nome e sobrenome."),
-    email: z.string().trim().toLowerCase().max(254).pipe(z.email("Esse e-mail parece incompleto.")),
-    pais: z.enum(["BR", "PT", "AO", "MZ", "AR", "US"]),
+    nome,
+    email,
+    pais,
     telefone: z.string().max(30),
     perfil: z.enum(["estudante", "professor", "gestor", "outro"], { error: "Escolha o perfil que mais combina com você." }),
     nivel: z.enum(["", "fundamental", "medio", "superior", "pos"]),
@@ -41,20 +49,24 @@ export const leadSchema = z
   })
   .check(
     z.superRefine((d, ctx) => {
-      if (!telefoneE164(d.telefone, d.pais)) {
-        const fixo = d.pais === "BR" && d.telefone.replace(/\D/g, "").length === 10;
-        ctx.addIssue({
-          code: "custom", path: ["telefone"],
-          message: fixo ? "Esse número não parece ser de celular." : d.pais === "BR" ? "Confira o DDD e o número, com o 9 na frente." : "Confira o número do celular.",
-        });
-      }
+      if (!telefoneE164(d.telefone, d.pais)) ctx.addIssue({ code: "custom", path: ["telefone"], message: erroTelefone(d.telefone, d.pais) });
       if (pedeResponsavel(d.perfil, d.nivel) && !d.responsavel)
         ctx.addIssue({ code: "custom", path: ["responsavel"], message: "Precisamos da autorização do seu responsável." });
-    }, { when: ({ value }) => typeof value === "object" && value !== null && typeof (value as Record<string, unknown>).telefone === "string" }),
+    }, temTelefone),
   );
 
 export type LeadEntrada = z.input<typeof leadSchema>;
 export type Lead = z.output<typeof leadSchema>;
+
+/** Formulário curto da página de benefícios: só nome, e-mail e celular. */
+export const leadBeneficiosSchema = z
+  .object({ nome, email, pais, telefone: z.string().max(30), site: z.string() })
+  .check(z.superRefine((d, ctx) => {
+    if (!telefoneE164(d.telefone, d.pais)) ctx.addIssue({ code: "custom", path: ["telefone"], message: erroTelefone(d.telefone, d.pais) });
+  }, temTelefone));
+
+export type LeadBeneficiosEntrada = z.input<typeof leadBeneficiosSchema>;
+export type LeadBeneficios = z.output<typeof leadBeneficiosSchema>;
 
 const DOMINIOS: Record<string, string> = {
   "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmail.co": "gmail.com", "gmail.com.br": "gmail.com", "gnail.com": "gmail.com", "gamil.com": "gmail.com", "gmail.con": "gmail.com",
