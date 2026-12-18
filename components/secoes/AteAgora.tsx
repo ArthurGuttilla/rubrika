@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { CABECAS_2026, enquadra, EPOCAS, foto } from "@/lib/epocas";
+import { AUDITORIO, enquadra } from "@/lib/epocas";
 import { useCena } from "@/lib/useCena";
 import { useIdioma } from "../Idioma";
 import { circula } from "./Hero";
 import { Escrita, Tinta, Tracos } from "../Tinta";
 
-const hoje = EPOCAS[4];
+const hoje = AUDITORIO;
 const MESTRE = circula(hoje.mestre, hoje.prop, 6, 6);
-const CABECAS = CABECAS_2026.map((c, i) => circula(c, hoje.prop, 40 + i, 6));
+const CABECAS = hoje.cabecas.map((c, i) => circula(c, hoje.prop, 40 + i, 5));
 const r = (de: number, dur: number) => ({ "--de": de, "--dur": dur }) as CSSProperties;
 
 export function AteAgora() {
@@ -20,7 +20,7 @@ export function AteAgora() {
   useEffect(() => {
     const el = palco.current!;
     const ro = new ResizeObserver(() => {
-      const q = enquadra(el.clientWidth, el.clientHeight, hoje.prop, [0.45, 0.6]);
+      const q = enquadra(el.clientWidth, el.clientHeight, hoje.prop, hoje.foco);
       el.querySelectorAll<HTMLElement>("[data-cobre]").forEach((n) => { n.style.cssText = `position:absolute;left:0;top:0;width:${q.w}px;height:${q.h}px;max-width:none;transform:translate(${q.x}px,${q.y}px)`; });
     });
     ro.observe(el);
@@ -32,7 +32,7 @@ export function AteAgora() {
       <div className="palco grid place-items-center">
         <div ref={palco} className="absolute inset-0 overflow-hidden" style={{ transform: "scale(calc(1.14 - var(--p) * 0.14))" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-cobre src={foto(2026)} alt="" loading="lazy" className="size-full object-cover" />
+          <img data-cobre src={hoje.src} alt="" loading="lazy" className="size-full object-cover" />
           <div className="absolute inset-0 bg-noite/60" />
           <div className="ramp absolute inset-0 bg-noite" style={{ ...r(0.36, 0.12), opacity: "calc(var(--a) * 0.6)" }} />
           <div className="ramp absolute inset-0" style={{ ...r(0.36, 0.1), opacity: "calc(1 - var(--a))" }}>

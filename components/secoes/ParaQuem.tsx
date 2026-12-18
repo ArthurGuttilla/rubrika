@@ -51,6 +51,56 @@ const EMENTA = {
   en: [["Photosynthesis: light reactions", true], ["Photosynthesis: Calvin cycle", true], ["Cellular respiration", true], ["Fermentation", false]],
 } as const;
 
+// Exemplo de relatório de uma aula de 100 minutos. Os números são ilustrativos.
+const LINHA = [["exp", 18], ["ativ", 12], ["exp", 22], ["pausa", 10], ["ativ", 16], ["exp", 14], ["pausa", 4], ["ativ", 4]] as const;
+const COR_LINHA = { exp: "bg-rubrika-500", ativ: "bg-viva", pausa: "bg-white/15" };
+const METRICAS = {
+  pt: [
+    ["Velocidade da aula", "1 conceito a cada 8 min", "Dentro do ritmo que a turma acompanhou nas últimas aulas.", 0.62],
+    ["Precisão factual", "97%", "1 afirmação a revisar: a data do experimento de Priestley.", 0.97],
+    ["Facilidade de explicar", "4 de 5", "“Ciclo de Calvin” gerou 9 dúvidas e pede outro exemplo.", 0.8],
+    ["Interação dos alunos", "41 reações, 12 dúvidas", "Pico de participação no quiz, aos 52 minutos.", 0.74],
+  ],
+  en: [
+    ["Class pace", "1 concept every 8 min", "In line with the pace the class kept up with in recent lessons.", 0.62],
+    ["Factual accuracy", "97%", "1 claim to review: the date of Priestley’s experiment.", 0.97],
+    ["Ease of explanation", "4 of 5", "“Calvin cycle” drew 9 questions and needs another example.", 0.8],
+    ["Student interaction", "41 reactions, 12 questions", "Participation peaked at the quiz, at minute 52.", 0.74],
+  ],
+} as const;
+
+function Metricas() {
+  const { l, t } = useIdioma();
+  const soma = (k: string) => LINHA.filter(([c]) => c === k).reduce((a, [, m]) => a + m, 0);
+  const legenda = [["exp", t("Exposição", "Lecture"), soma("exp")], ["ativ", t("Atividade", "Activity"), soma("ativ")], ["pausa", t("Sem aula ou intervalo", "No class or break"), soma("pausa")]] as const;
+  return (
+    <div className="mt-24 lg:mt-32">
+      <h3 className="h3 max-w-[24ch]">{t("Uma sala de aula que dá para medir.", "A classroom you can measure.")}</h3>
+      <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-white/75">{t("Cada aula gravada vira um relatório para a coordenação e para o próprio professor. Não é ranking: é um espelho para melhorar a próxima aula.", "Every recorded class becomes a report for the coordinators and for the teacher. It is not a ranking: it is a mirror to improve the next class.")}</p>
+      <div className="mt-10 rounded-xl border border-white/15 p-6 lg:p-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="font-medium">{t("Biologia I, aula 12", "Biology I, class 12")}</p><p className="dado text-white/60">{t("100 min, exemplo", "100 min, sample")}</p></div>
+        <div className="mt-5 flex h-9 gap-[3px] overflow-hidden rounded-sm" aria-hidden>
+          {LINHA.map(([c, m], i) => <span key={i} className={`coluna h-full rounded-[3px] ${COR_LINHA[c]}`} style={{ flex: m, animationDelay: `${i * 60}ms` }} />)}
+        </div>
+        <div className="dado mt-2 flex justify-between text-white/50" aria-hidden><span>0</span><span>50 min</span><span>100 min</span></div>
+        <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2 text-[15px]">
+          {legenda.map(([c, nome, m]) => <li key={c} className="flex items-center gap-2"><i className={`size-3 rounded-[3px] ${COR_LINHA[c]}`} />{nome}<span className="dado text-white/60">{m} min</span></li>)}
+        </ul>
+        <div className="mt-8 grid gap-x-10 gap-y-8 border-t border-white/15 pt-8 sm:grid-cols-2">
+          {METRICAS[l].map(([nome, valor, nota, v], i) => (
+            <div key={i}>
+              <p className="text-[14px] text-white/60">{nome}</p>
+              <p className="mt-1 text-[clamp(24px,2.2vw,32px)] leading-tight font-medium tracking-tight">{valor}</p>
+              <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/10"><span className="enche block h-full rounded-full bg-viva" style={{ width: `${v * 100}%`, animationDelay: `${200 + i * 90}ms` }} /></span>
+              <p className="mt-3 text-[15px] leading-relaxed text-white/70">{nota}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Lista({ itens, seed }: { itens: string[]; seed: number }) {
   return (
     <ul className="max-w-[860px]">
@@ -121,6 +171,7 @@ function Instituicoes() {
           </div>
         </div>
       </div>
+      <Metricas />
     </div>
   );
 }
@@ -128,6 +179,7 @@ function Instituicoes() {
 export function ParaQuem() {
   const { l, t } = useIdioma();
   const [aba, setAba] = useState<Aba>("alunos");
+  const [fundo, setFundo] = useState<Aba>("alunos"); // a cor de baixo; a nova se espalha por cima como tinta
   const botoes = useRef<(HTMLButtonElement | null)[]>([]);
   const NOMES: Record<Aba, string> = { alunos: t("Alunos", "Students"), professores: t("Professores", "Teachers"), instituicoes: t("Instituições", "Institutions") };
   const TITULOS: Record<Aba, string> = { alunos: t("Para quem aprende", "For those who learn"), professores: t("Para quem ensina", "For those who teach"), instituicoes: t("O AVA deixou de ser opcional.", "A VLE is no longer optional.") };
@@ -153,8 +205,9 @@ export function ParaQuem() {
   };
 
   return (
-    <section id="para-quem" className={`relative px-[clamp(20px,3.4vw,56px)] py-16 text-white transition-colors duration-500 lg:py-24 ${FUNDO[aba]}`}>
+    <section id="para-quem" className={`relative isolate overflow-clip px-[clamp(20px,3.4vw,56px)] py-16 text-white lg:py-24 ${FUNDO[fundo]}`}>
       {ABAS.map((a) => <span key={a} id={a} className="absolute top-0" aria-hidden />)}
+      {fundo !== aba && <div key={aba} aria-hidden className={`derrama absolute inset-0 -z-10 ${FUNDO[aba]}`} onAnimationEnd={() => setFundo(aba)} />}
       <div className="mx-auto max-w-[1480px]">
         <div role="tablist" aria-label={t("Para quem é", "Who it's for")} className="flex w-fit gap-1 rounded-full bg-black/20 p-1">
           {ABAS.map((a, i) => (

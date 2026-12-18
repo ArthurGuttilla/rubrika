@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type R
 import { escrever, gesto, traco, type Tipo, type Traco } from "@/lib/tinta";
 
 /** Desenha traços em sequência conforme --a vai de 0 a 1. */
-export function Tracos({ tracos, cor = "var(--tinta-viva)" }: { tracos: Traco[]; cor?: string }) {
+export function Tracos({ tracos, cor = "var(--tinta-viva)", cores }: { tracos: Traco[]; cor?: string; cores?: string[] }) {
   const id = useId().replace(/\W/g, "");
   const total = tracos.reduce((s, t) => s + t.comprimento, 0) || 1;
   let ja = 0;
@@ -17,8 +17,9 @@ export function Tracos({ tracos, cor = "var(--tinta-viva)" }: { tracos: Traco[];
           <g key={i}>
             <mask id={`${id}${i}`} maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="12000" height="12000">
               <path d={t.eixo} pathLength={1} className="pena-eixo" strokeWidth={t.mascara} style={{ "--s": de.toFixed(4), "--e": (ate - de).toFixed(4) } as CSSProperties} />
+              {t.arranhos.map((a, k) => <path key={k} d={a.d} fill="none" stroke="#000" strokeOpacity={a.o} strokeWidth={a.w} strokeLinecap="round" />)}
             </mask>
-            <path d={t.forma} fill={cor} mask={`url(#${id}${i})`} />
+            <path d={t.forma} fill={cores?.[i] ?? cor} mask={`url(#${id}${i})`} />
           </g>
         );
       })}
@@ -75,7 +76,11 @@ export function Tinta({ tipo, children, className = "", grosso = 7, fino, cor, s
 export function Escrita({ texto, className = "", cor, grosso, ...tempo }: { texto: string; className?: string; cor?: string; grosso?: number } & Tempo) {
   const porCena = tempo.de !== undefined;
   const [ref, visto] = useVista<SVGSVGElement>(!porCena);
-  const { tracos, largura } = useMemo(() => escrever(texto, grosso ? { grosso } : {}), [texto, grosso]);
+  // A letra cursiva fica lisa, sem arranhados, para ler bem.
+  const { tracos, largura } = useMemo(() => {
+    const e = escrever(texto, grosso ? { grosso } : {});
+    return { ...e, tracos: e.tracos.map((t) => ({ ...t, arranhos: [] })) };
+  }, [texto, grosso]);
   return (
     <svg ref={ref} role="img" aria-label={texto} viewBox={`-6 0 ${largura + 34} 152`} className={`overflow-visible ${className} ${porCena ? "ramp" : `solta ${visto ? "on" : ""}`}`} style={estiloTempo(tempo)}>
       <Tracos tracos={tracos} cor={cor} />

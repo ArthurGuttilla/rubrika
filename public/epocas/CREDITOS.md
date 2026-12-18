@@ -6,4 +6,5 @@
 | 1665 | A escola da aldeia (c. 1665) | Jan Steen, National Gallery of Ireland | Domínio público | Wikimedia Commons, `Jan Steen - The Village School (National Gallery of Ireland).jpg` |
 | 1899 | Aula de História Antiga, Hampton Institute, EUA | Frances Benjamin Johnston, Library of Congress 2001703810 | Domínio público | Wikimedia Commons |
 | 1974 | Sala de aula em New Ulm, Minnesota, EUA | U.S. National Archives, NARA 558214 | Domínio público | Wikimedia Commons |
-| 2026 | Sala de aula contemporânea (foto de banco de imagens, 2025) | Unsplash, foto `14jNrPntbgk` | Licença Unsplash | unsplash.com |
+| 2026 | Sala de aula com slides projetados (abertura) | David Jun, Unsplash, foto `b-k28YDVJxU` | Licença Unsplash | unsplash.com |
+| 2026 | Auditório universitário (cena "A sala de aula nunca mudou"), arquivo `2026-auditorio.webp` | Dom Fou, Unsplash, foto `YRMWVcdyhmI` | Licença Unsplash | unsplash.com |

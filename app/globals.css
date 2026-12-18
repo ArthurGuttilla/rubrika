@@ -140,6 +140,8 @@
 @keyframes entra { from { opacity: 0; transform: translateX(32px); } }
 .sobe { animation: sobe 620ms var(--ease-papel) both; animation-delay: var(--atraso, 0ms); }
 @keyframes sobe { from { opacity: 0; transform: translateY(40px) rotateX(-12deg); filter: blur(6px); } }
+.cai { animation: cai 260ms var(--ease-papel) both; }
+@keyframes cai { from { opacity: 0; transform: translateY(-8px); } }
 .viaja { animation: viaja 900ms var(--ease-pena) both; }
 @keyframes viaja { from { opacity: 0; transform: translateX(220px); } 25% { opacity: 1; } }
 .pulsa { animation: pulsa 1.8s ease-out infinite; }
@@ -177,6 +179,33 @@
 
 /* Traço que responde ao cursor e ao foco */
 .passa { transition-duration: 420ms !important; }
-:is(a, button):is(:hover, :focus-visible, [aria-pressed="true"]) .passa { --a: 1; }
+:is(a, button):is(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) .passa { --a: 1; }
 .palco-fixo { transform: translate(-50%, 0) scale(var(--z, 1)); }
 @media (min-width: 1024px) { .palco-fixo { transform: translate(-50%, -50%) scale(var(--z, 1)); } }
+
+/* Troca de cor em ParaQuem: a nova cor se espalha a partir das abas, como tinta no papel */
+.derrama { animation: derrama 800ms var(--ease-pena) both; }
+@keyframes derrama { from { clip-path: circle(0 at 14% 3%); } to { clip-path: circle(160% at 14% 3%); } }
+.enche { animation: enche 900ms var(--ease-papel) both; transform-origin: left; }
+@keyframes enche { from { transform: scaleX(0); } }
+
+/* Passagem entre formatos: o cartão que sai sobe e esmaece enquanto o novo chega por baixo */
+.sai { animation: sai 560ms var(--ease-papel) both; pointer-events: none; }
+@keyframes sai { to { opacity: 0; transform: translateY(-32px) scale(0.96); filter: blur(3px); } }
+.chega { animation: chega 820ms var(--ease-papel) 140ms both; }
+@keyframes chega { from { opacity: 0; transform: translateY(36px) scale(0.97); } }
+.flecha path { stroke-dasharray: 1 1; animation: flecha 520ms var(--ease-pena) 260ms both; }
+.flecha path + path { animation-delay: 700ms; animation-duration: 260ms; }
+@keyframes flecha { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Desenhos a tinta: --a vai de 0 a 1 e a pena percorre os traços na ordem do gesto */
+.desenho { --a: 1; animation: desenha var(--ms, 1700ms) var(--ease-pena) both; }
+.desenho.espera { animation: none; --a: 0; }
+.desenho-pronto { --a: 1; }
+@keyframes desenha { from { --a: 0; } to { --a: 1; } }
+.desenho-sai { animation: desenho-sai 520ms var(--ease-papel) both; }
+@keyframes desenho-sai { to { opacity: 0; transform: translateY(-28px) scale(0.95); filter: blur(2px); } }
+.flutua { animation: flutua 6s ease-in-out infinite alternate; }
+@keyframes flutua { from { transform: translateY(-6px) rotate(-0.6deg); } to { transform: translateY(6px) rotate(0.6deg); } }
+.pula { animation: pula 520ms var(--ease-tinta) 3; }
+@keyframes pula { 50% { transform: translateY(-16px); } }

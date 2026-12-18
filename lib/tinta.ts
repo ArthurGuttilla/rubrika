@@ -3,7 +3,9 @@
  * cuja espessura depende da direção do movimento. O eixo também serve de máscara para "escrever" o traço.
  */
 export type P = [number, number];
-export type Traco = { forma: string; eixo: string; comprimento: number; mascara: number };
+/** `arranhos`: fios finos sem tinta ao longo do traço, como na barra de rolagem, onde a pena vai secando. */
+export type Arranho = { d: string; w: number; o: number };
+export type Traco = { forma: string; eixo: string; comprimento: number; mascara: number; arranhos: Arranho[] };
 
 const f = (n: number) => Math.round(n * 10) / 10;
 
@@ -36,6 +38,8 @@ export function traco(pts: P[], { grosso = 7, fino = 1.6, pena = -0.7, seed = 1,
   const c = curva(pts, passos);
   const r = rnd(seed);
   const esq: P[] = [], dir: P[] = [];
+  const am: { x: number; y: number; nx: number; ny: number; e: number; d: number; t: number }[] = [];
+  const fase = r() * 6.3;
   let comp = 0, larg = fino;
   for (let i = 0; i < c.length; i++) {
     const [x0, y0] = c[Math.max(0, i - 1)], [x1, y1] = c[Math.min(c.length - 1, i + 1)];
@@ -43,14 +47,39 @@ export function traco(pts: P[], { grosso = 7, fino = 1.6, pena = -0.7, seed = 1,
     if (i) comp += Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]);
     const t = i / (c.length - 1);
     const ponta = Math.min(1, t / 0.05, (1 - t) / 0.12);
-    const alvo = (fino + (grosso - fino) * Math.abs(Math.sin(Math.atan2(dy, dx) - pena))) * (0.25 + 0.75 * ponta) * (0.93 + r() * 0.14);
+    // pressão que respira ao longo do gesto, como na barra lateral
+    const pressao = 0.86 + 0.14 * Math.sin(t * 7.3 + fase);
+    const alvo = (fino + (grosso - fino) * Math.abs(Math.sin(Math.atan2(dy, dx) - pena))) * (0.25 + 0.75 * ponta) * pressao * (0.93 + r() * 0.14);
     larg += (alvo - larg) * 0.45;
-    const nx = (-dy / m) * larg * 0.5, ny = (dx / m) * larg * 0.5;
-    esq.push([c[i][0] + nx, c[i][1] + ny]);
-    dir.push([c[i][0] - nx, c[i][1] - ny]);
+    // bordas ásperas: cada lado treme por conta própria, mais onde a pena seca
+    const seca = Math.pow((t * 2.4 + fase * 0.1) % 1, 1.5);
+    const e = larg * 0.5 * (1 + (r() - 0.5) * 0.16 - r() * seca * 0.14);
+    const di = larg * 0.5 * (1 + (r() - 0.5) * 0.16 - r() * seca * 0.14);
+    const nx = -dy / m, ny = dx / m;
+    esq.push([c[i][0] + nx * e, c[i][1] + ny * e]);
+    dir.push([c[i][0] - nx * di, c[i][1] - ny * di]);
+    am.push({ x: c[i][0], y: c[i][1], nx, ny, e, d: di, t: seca });
+  }
+  // Arranhados: fios finos sem tinta, interrompidos, mais densos onde a pena vai secando.
+  const arranhos: Arranho[] = [];
+  const fios = Math.max(3, Math.min(8, Math.round(grosso * 0.7)));
+  for (let k = 0; k < fios; k++) {
+    const pos = -0.72 + (1.44 * (k + r() * 0.7)) / fios;
+    let dd = "", i = 0;
+    while (i < am.length - 1) {
+      const fim = Math.min(am.length - 1, i + 3 + Math.floor(r() * 14));
+      if (r() < 0.12 + 0.55 * am[i].t) {
+        for (let j = i; j <= fim; j++) {
+          const a = am[j], lado = pos < 0 ? a.e : a.d;
+          dd += `${j === i ? "M" : "L"}${f(a.x + a.nx * lado * pos)} ${f(a.y + a.ny * lado * pos)}`;
+        }
+      }
+      i = fim + 2 + Math.floor(r() * 7);
+    }
+    if (dd) arranhos.push({ d: dd, w: Math.max(0.35, grosso * (0.05 + r() * 0.07)), o: 0.55 + r() * 0.45 });
   }
   const d = (ps: P[]) => ps.map((p, i) => `${i ? "L" : "M"}${f(p[0])} ${f(p[1])}`).join("");
-  return { forma: `${d([...esq, ...dir.reverse()])}Z`, eixo: d(c), comprimento: comp, mascara: grosso * 2.4 };
+  return { forma: `${d([...esq, ...dir.reverse()])}Z`, eixo: d(c), comprimento: comp, mascara: grosso * 2.4, arranhos };
 }
 
 export type Tipo = "circulo" | "sublinhado" | "duplo" | "risco" | "rabisco" | "colchete" | "visto" | "seta";

@@ -1,11 +1,9 @@
 "use client";
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useCena } from "@/lib/useCena";
 import { useIdioma } from "../Idioma";
+import { ObjetosDoMundo as Objetos } from "../Desenhos";
 import { Nota, Tinta } from "../Tinta";
-
-const Objetos = dynamic(() => import("../tres/Palco3D").then((m) => m.ObjetosDoMundo), { ssr: false });
 
 const ITENS = {
   pt: [["A carta", "chega em segundos"], ["O mapa", "ganhou voz"], ["A enciclopédia", "virou uma busca"], ["O disco", "virou playlist"], ["A aula", "continua igual"]],

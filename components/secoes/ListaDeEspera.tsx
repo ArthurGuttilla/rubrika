@@ -1,11 +1,9 @@
 "use client";
-import dynamic from "next/dynamic";
 import { useState } from "react";
 import { FormularioLead } from "../FormularioLead";
 import { useIdioma } from "../Idioma";
+import { CenaTinteiros } from "../Desenhos";
 import { Tinta } from "../Tinta";
-
-const CenaTinteiros = dynamic(() => import("../tres/Palco3D").then((m) => m.CenaTinteiros), { ssr: false });
 
 export function ListaDeEspera() {
   const [pulo, setPulo] = useState(false);

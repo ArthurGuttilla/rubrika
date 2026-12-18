@@ -1,10 +1,8 @@
 "use client";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useIdioma } from "../Idioma";
+import { CenaLacre } from "../Desenhos";
 import { Nota, Tinta } from "../Tinta";
-
-const CenaLacre = dynamic(() => import("../tres/Palco3D").then((m) => m.CenaLacre), { ssr: false });
 
 const DIAS = { pt: ["Seg", "Ter", "Qua", "Qui", "Sex"], en: ["Mon", "Tue", "Wed", "Thu", "Fri"] };
 

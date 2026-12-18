@@ -1,11 +1,9 @@
 "use client";
-import dynamic from "next/dynamic";
-import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useCena } from "@/lib/useCena";
 import { useIdioma } from "../Idioma";
+import { ObjetosDeFormato as Objetos } from "../Desenhos";
 import { Tinta } from "../Tinta";
-
-const Objetos = dynamic(() => import("../tres/Palco3D").then((m) => m.ObjetosDeFormato), { ssr: false });
 
 function Flashcard() {
   const [v, setV] = useState(false);
@@ -90,6 +88,17 @@ export function Formatos() {
   const FORMAS = formas(t);
   useCena(ref, useCallback((p: number) => setAtivo(Math.min(5, Math.floor(p * 6))), []));
 
+  // O cartão anterior fica um instante na tela, saindo, enquanto o novo chega: a troca vira passagem.
+  const [saindo, setSaindo] = useState<number | null>(null);
+  const ultimo = useRef(0);
+  useEffect(() => {
+    if (ultimo.current === ativo) return;
+    setSaindo(ultimo.current);
+    ultimo.current = ativo;
+    const id = setTimeout(() => setSaindo(null), 700);
+    return () => clearTimeout(id);
+  }, [ativo]);
+
   const escolher = (i: number) => {
     const el = ref.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setAtivo(i);
@@ -106,7 +115,8 @@ export function Formatos() {
         <div className="folio relative flex h-full flex-col pt-24 pb-6 lg:pt-28 lg:pb-12 baixa:!pt-22 baixa:!pb-6">
           <h2 className="h2 max-lg:!text-[32px] baixa:!text-[46px]">{t("Um material.", "One material.")}<br className="max-lg:hidden" /> {t("Cada aluno", "Every student")}<br /> <Tinta key={t("pt", "en")} tipo="duplo" grosso={8} atraso={300}>{t("do seu jeito.", "their own way.")}</Tinta></h2>
           <div className="mt-auto grid items-end gap-6 lg:grid-cols-[1fr_400px]">
-            <ol className="hidden flex-col items-start gap-1 lg:flex">
+            <ol className="relative hidden flex-col items-start gap-1 pl-6 lg:flex">
+              <li aria-hidden className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-white/12"><span className="block w-full rounded-full bg-viva transition-[height] duration-700 ease-[var(--ease-papel)]" style={{ height: `${((ativo + 0.5) / FORMAS.length) * 100}%` }} /></li>
               {FORMAS.map((x, i) => (
                 <li key={i}>
                   <button type="button" aria-pressed={i === ativo} onClick={() => escolher(i)} className={`py-1 text-left text-[clamp(22px,2.1vw,32px)] leading-tight baixa:!text-[21px] font-medium tracking-tight transition-colors duration-300 ${i === ativo ? "text-white" : "text-white/55 hover:text-white"}`}>
@@ -116,9 +126,16 @@ export function Formatos() {
               ))}
             </ol>
             <div className="[perspective:1400px] baixa:[zoom:.8]">
+              <p key={"de" + ativo} className="chega mb-3 flex items-center gap-2.5 text-[14px] text-white/70">
+                <span className="dado rounded-full bg-white/10 px-3 py-1.5 text-white/85">{t("fotossintese-aula-3.pdf", "photosynthesis-class-3.pdf")}</span>
+                {ativo > 0 ? <><svg viewBox="0 0 64 14" className="flecha h-3.5 w-16 shrink-0 overflow-visible text-viva" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path pathLength={1} d="M2 8C16 3 34 12 58 7" /><path pathLength={1} d="M51 2.5 59 7l-7.5 5" /></svg><span className="font-medium text-white">{f.nome}</span></> : <span>{t("o ponto de partida", "the starting point")}</span>}
+              </p>
               <p className="mb-1 text-[26px] font-medium tracking-tight lg:hidden">{f.nome}</p>
-              <p key={f.frase} className="sobe mb-4 text-[17px] text-white/80">{f.frase}</p>
-              <div key={f.nome} className="sobe rounded-lg bg-white p-5 text-tinta shadow-3 sm:p-6">{f.demo}</div>
+              <p key={f.frase} className="chega mb-4 text-[17px] text-white/80">{f.frase}</p>
+              <div className="grid items-end">
+                {saindo !== null && saindo !== ativo && <div key={"sai" + saindo} aria-hidden inert className="sai col-start-1 row-start-1 rounded-lg bg-white p-5 text-tinta shadow-3 sm:p-6">{FORMAS[saindo].demo}</div>}
+                <div key={f.nome} className="chega col-start-1 row-start-1 rounded-lg bg-white p-5 text-tinta shadow-3 sm:p-6">{f.demo}</div>
+              </div>
               <div aria-hidden className="mt-5 flex gap-1.5 lg:hidden">{FORMAS.map((_, i) => <i key={i} className={`h-1 flex-1 rounded-full ${i <= ativo ? "bg-viva" : "bg-white/20"}`} />)}</div>
             </div>
           </div>
