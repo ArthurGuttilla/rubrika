@@ -1,5 +1,8 @@
 /** Levantamento de 04/11/2026. Antes de publicar, conferir cada oferta na página oficial. */
-export const ATUALIZADO_EM = "04/11/2026";
+import { BENEFICIOS_EN } from "./beneficiosEn";
+import type { Idioma } from "./idioma";
+
+export const ATUALIZADO_EM = { pt: "04/11/2026", en: "Nov 4, 2026" };
 
 export type Categoria = "ia" | "nuvem" | "produtividade" | "pesquisa" | "certificacao" | "startup";
 export type Situacao = "ativa" | "encerrada" | "instituicao" | "verificar";
@@ -20,16 +23,18 @@ export type Beneficio = {
   link?: string;
 };
 
-export const CATEGORIAS: Record<Categoria, string> = {
-  ia: "Código e IA",
-  nuvem: "Big techs e nuvem",
-  produtividade: "Produtividade e design",
-  pesquisa: "Pesquisa",
-  certificacao: "Certificações para professores",
-  startup: "Alunos fundadores",
+export const CATEGORIAS: Record<Idioma, Record<Categoria, string>> = {
+  pt: { ia: "Código e IA", nuvem: "Big techs e nuvem", produtividade: "Produtividade e design", pesquisa: "Pesquisa", certificacao: "Certificações para professores", startup: "Alunos fundadores" },
+  en: { ia: "Code and AI", nuvem: "Big tech and cloud", produtividade: "Productivity and design", pesquisa: "Research", certificacao: "Certifications for teachers", startup: "Student founders" },
 };
 
-export const SITUACOES: Record<Situacao, string> = { ativa: "Ativa", encerrada: "Encerrada", instituicao: "Via instituição", verificar: "A confirmar" };
+export const SITUACOES: Record<Idioma, Record<Situacao, string>> = {
+  pt: { ativa: "Ativa", encerrada: "Encerrada", instituicao: "Via instituição", verificar: "A confirmar" },
+  en: { ativa: "Active", encerrada: "Ended", instituicao: "Via institution", verificar: "Unconfirmed" },
+};
+
+/** O benefício com os textos no idioma pedido. */
+export const localiza = (b: Beneficio, l: Idioma): Beneficio => (l === "en" ? { ...b, ...BENEFICIOS_EN[b.id] } : b);
 
 /** Os cinco primeiros aparecem abertos para todo mundo. */
 export const BENEFICIOS: Beneficio[] = [
@@ -82,9 +87,17 @@ export const BENEFICIOS: Beneficio[] = [
 export const DESTAQUES = BENEFICIOS.slice(0, 5);
 export const RESTANTES = BENEFICIOS.slice(5);
 
-export const AVISOS = [
-  "Quase todas as ofertas verificam a matrícula pela SheerID, com e-mail acadêmico ou comprovante.",
-  "Cursor, OpenAI, Microsoft, GitHub e Perplexity mudaram as regras em 2026. Confira a página oficial antes de repassar.",
-  "Lovable e Google cobram automaticamente no fim do período grátis se houver cartão cadastrado.",
-  "Kiro e Claude for Education dependem de a instituição participar. Pergunte à TI da sua universidade.",
-];
+export const AVISOS: Record<Idioma, string[]> = {
+  pt: [
+    "Quase todas as ofertas verificam a matrícula pela SheerID, com e-mail acadêmico ou comprovante.",
+    "Cursor, OpenAI, Microsoft, GitHub e Perplexity mudaram as regras em 2026. Confira a página oficial antes de repassar.",
+    "Lovable e Google cobram automaticamente no fim do período grátis se houver cartão cadastrado.",
+    "Kiro e Claude for Education dependem de a instituição participar. Pergunte à TI da sua universidade.",
+  ],
+  en: [
+    "Almost every offer verifies enrollment through SheerID, with a school email or proof of enrollment.",
+    "Cursor, OpenAI, Microsoft, GitHub and Perplexity changed their rules in 2026. Check the official page before passing it on.",
+    "Lovable and Google charge automatically at the end of the free period if a card is on file.",
+    "Kiro and Claude for Education depend on your institution taking part. Ask your university's IT team.",
+  ],
+};

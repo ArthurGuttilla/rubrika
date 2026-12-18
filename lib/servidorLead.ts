@@ -1,4 +1,5 @@
 import { resolveMx } from "node:dns/promises";
+import { tr, type Idioma } from "./idioma";
 
 const DESCARTAVEIS = new Set(["mailinator.com", "10minutemail.com", "guerrillamail.com", "tempmail.com", "temp-mail.org", "yopmail.com", "trashmail.com", "sharklasers.com"]);
 
@@ -28,10 +29,10 @@ export const erro = (status: number, mensagem: string, campo?: string) => Respon
 export const ipDe = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "desconhecido";
 
 /** Devolve a resposta de erro do e-mail, ou null se o endereço pode receber mensagens. */
-export async function confereEmail(email: string) {
+export async function confereEmail(email: string, l: Idioma) {
   const dominio = email.split("@")[1];
-  if (DESCARTAVEIS.has(dominio)) return erro(422, "Use um e-mail permanente, por favor.", "email");
-  if (!(await dominioRecebeEmail(dominio))) return erro(422, `O domínio ${dominio} não recebe e-mails. Confira o endereço.`, "email");
+  if (DESCARTAVEIS.has(dominio)) return erro(422, tr(l, "Use um e-mail permanente, por favor.", "Please use a permanent email address."), "email");
+  if (!(await dominioRecebeEmail(dominio))) return erro(422, tr(l, `O domínio ${dominio} não recebe e-mails. Confira o endereço.`, `The domain ${dominio} doesn't receive email. Check the address.`), "email");
   return null;
 }
 

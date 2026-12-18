@@ -2,6 +2,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { CABECAS_2026, enquadra, EPOCAS, foto } from "@/lib/epocas";
 import { useCena } from "@/lib/useCena";
+import { useIdioma } from "../Idioma";
 import { circula } from "./Hero";
 import { Escrita, Tinta, Tracos } from "../Tinta";
 
@@ -14,6 +15,7 @@ export function AteAgora() {
   const ref = useRef<HTMLElement>(null);
   const palco = useRef<HTMLDivElement>(null);
   useCena(ref);
+  const { t } = useIdioma();
 
   useEffect(() => {
     const el = palco.current!;
@@ -41,9 +43,9 @@ export function AteAgora() {
           </div>
         </div>
         <h2 className="gigante relative px-5 text-center baixa:!text-[13svh] baixa:pt-[7svh]">
-          A sala de aula<br />
-          <del className="no-underline"><Tinta tipo="risco" grosso={17} de={0.34} dur={0.14}>nunca mudou</Tinta></del>{" "}
-          <ins className="mx-auto mt-[-0.06em] block w-[min(88vw,8.2em)] no-underline"><Escrita texto="até agora" de={0.48} dur={0.24} grosso={11} className="w-full" /></ins>
+          {t("A sala de aula", "The classroom")}<br />
+          <del className="no-underline"><Tinta key={t("pt", "en")} tipo="risco" grosso={17} de={0.34} dur={0.14}>{t("nunca mudou", "never changed")}</Tinta></del>{" "}
+          <ins className="mx-auto mt-[-0.06em] block w-[min(88vw,8.2em)] no-underline"><Escrita texto={t("até agora", "until now")} de={0.48} dur={0.24} grosso={11} className="w-full" /></ins>
         </h2>
         <div aria-hidden className="inunda ramp absolute inset-0 bg-viva" style={r(0.8, 0.14)} />
         <div aria-hidden className="inunda ramp absolute inset-0 bg-noite" style={r(0.88, 0.12)} />

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { enquadra, EPOCAS, foto, zoomDa, type Elipse } from "@/lib/epocas";
 import { gesto, traco } from "@/lib/tinta";
 import { useCena } from "@/lib/useCena";
+import { useIdioma } from "../Idioma";
 import { Tinta, Tracos } from "../Tinta";
 
 const EpocasGL = dynamic(() => import("../tres/EpocasGL"), { ssr: false });
@@ -33,6 +34,7 @@ export function Hero() {
   const [epoca, setEpoca] = useState(0);
   const [gl, setGl] = useState(false);
   const [anima, setAnima] = useState(false);
+  const { t } = useIdioma();
 
   // Fotos e marcas seguem o mesmo enquadramento do shader, quadro a quadro.
   const posiciona = useCallback(() => {
@@ -81,7 +83,7 @@ export function Hero() {
           {EPOCAS.map((e, k) => (
             <div key={e.ano} className="foto" style={{ opacity: epoca === k ? 1 : 0 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img data-k={k} src={foto(e.ano)} alt={`${e.legenda}, ${e.ano}: uma pessoa ensina, as outras escutam.`} loading={k ? "lazy" : "eager"} fetchPriority={k ? "low" : "high"} className="size-full object-cover" />
+              <img data-k={k} src={foto(e.ano)} alt={t(`${e.legenda}, ${e.ano}: uma pessoa ensina, as outras escutam.`, `${e.legendaEn}, ${e.ano}: one person teaches, the others listen.`)} loading={k ? "lazy" : "eager"} fetchPriority={k ? "low" : "high"} className="size-full object-cover" />
             </div>
           ))}
           {anima && <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: gl ? 1 : 0 }}><EpocasGL progresso={progresso} aoPronto={() => setGl(true)} /></div>}
@@ -98,14 +100,14 @@ export function Hero() {
 
         <div className="folio relative flex h-full flex-col justify-end pb-6 lg:pb-9">
           <div className="flex flex-col gap-x-10 gap-y-4 lg:flex-row lg:items-end lg:justify-between">
-            <h1 className="gigante">A sala de aula<br /><Tinta tipo="duplo" grosso={11} atraso={500} ms={1300}>nunca mudou.</Tinta></h1>
+            <h1 className="gigante">{t("A sala de aula", "The classroom")}<br /><Tinta key={t("pt", "en")} tipo="duplo" grosso={11} atraso={500} ms={1300}>{t("nunca mudou.", "never changed.")}</Tinta></h1>
             <div className="max-lg:order-first lg:text-right">
               <p className="text-[clamp(54px,7.6vw,128px)] leading-none font-medium tracking-[-0.05em] tabular-nums"><span className="sr-only">{EPOCAS[epoca].ano}</span><Rolo ano={EPOCAS[epoca].ano} /></p>
-              <p className="mt-1 text-[14px] text-white/75">{EPOCAS[epoca].legenda}</p>
+              <p className="mt-1 text-[14px] text-white/75">{t(EPOCAS[epoca].legenda, EPOCAS[epoca].legendaEn)}</p>
             </div>
           </div>
           <div className="mt-7 flex flex-col gap-x-10 gap-y-4 lg:mt-10 lg:flex-row lg:items-center lg:justify-between">
-            <p className="max-w-[58ch] text-[17px] leading-snug text-white/85">Há quase 700 anos, alguém fala na frente e todos escutam o mesmo, do mesmo jeito, no mesmo ritmo.</p>
+            <p className="max-w-[58ch] text-[17px] leading-snug text-white/85">{t("Há quase 700 anos, alguém fala na frente e todos escutam o mesmo, do mesmo jeito, no mesmo ritmo.", "For almost 700 years, someone has stood at the front while everyone listens to the same thing, the same way, at the same pace.")}</p>
             <ol className="flex shrink-0">
               {EPOCAS.map((e, i) => (
                 <li key={e.ano} className="max-lg:flex-1">

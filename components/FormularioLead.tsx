@@ -1,12 +1,16 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AsYouType, type CountryCode } from "libphonenumber-js/mobile";
-import { leadSchema, PAISES, pedeResponsavel, sugestaoEmail, type Lead, type LeadEntrada } from "@/lib/lead";
+import { criaLeadSchema, PAISES, pedeResponsavel, sugestaoEmail, type Lead, type LeadEntrada } from "@/lib/lead";
+import { useIdioma } from "./Idioma";
 import { Lacre } from "./Marca";
 
-const PERFIS = [["estudante", "Estudante"], ["professor", "Professor(a)"], ["gestor", "Gestor(a)"], ["outro", "Outro"]] as const;
+const PERFIS = {
+  pt: [["estudante", "Estudante"], ["professor", "Professor(a)"], ["gestor", "Gestor(a)"], ["outro", "Outro"]],
+  en: [["estudante", "Student"], ["professor", "Teacher"], ["gestor", "School leader"], ["outro", "Other"]],
+} as const;
 const FOCO = "outline-none focus:border-rubrika-700 focus:ring-3 focus:ring-rubrika-300";
 
 const entrada = (erro = false, ok = false) =>
@@ -17,9 +21,10 @@ const Erro = ({ id, children }: { id: string; children?: string }) => (
 );
 
 function Campo({ id, rotulo, opcional, erro, ok, children, abaixo }: { id: string; rotulo: string; opcional?: boolean; erro?: string; ok?: boolean; children: ReactNode; abaixo?: ReactNode }) {
+  const { t } = useIdioma();
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-[14px] font-medium">{rotulo}{opcional && <span className="font-normal text-sepia"> (opcional)</span>}</label>
+      <label htmlFor={id} className="mb-1.5 block text-[14px] font-medium">{rotulo}{opcional && <span className="font-normal text-sepia"> {t("(opcional)", "(optional)")}</span>}</label>
       <div className="relative">
         {children}
         {ok && <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-4 right-4 size-5 text-malaquita" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>}
@@ -33,11 +38,13 @@ function Campo({ id, rotulo, opcional, erro, ok, children, abaixo }: { id: strin
 export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
   const [fim, setFim] = useState<null | { nome: string; teste: boolean }>(null);
   const [geral, setGeral] = useState("");
+  const { l, t } = useIdioma();
+  const esquema = useMemo(() => criaLeadSchema(l), [l]);
   const { register, handleSubmit, watch, setValue, setError, trigger, formState: { errors, touchedFields, isSubmitting } } = useForm<LeadEntrada, unknown, Lead>({
-    resolver: zodResolver(leadSchema),
+    resolver: zodResolver(esquema),
     mode: "onBlur",
     reValidateMode: "onBlur",
-    defaultValues: { nome: "", email: "", pais: "BR", telefone: "", nivel: "", instituicao: "", responsavel: false, privacidade: false, novidades: false, site: "" },
+    defaultValues: { nome: "", email: "", pais: l === "en" ? "US" : "BR", telefone: "", nivel: "", instituicao: "", responsavel: false, privacidade: false, novidades: false, site: "" },
   });
   const v = watch();
   const sugestao = touchedFields.email ? sugestaoEmail(v.email) : null;
@@ -55,9 +62,9 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
         aoEnviar?.();
       }
       else if (j.campo) setError(j.campo, { message: j.mensagem }, { shouldFocus: true });
-      else setGeral(j.mensagem ?? "Algo deu errado. Tente de novo.");
+      else setGeral(j.mensagem ?? t("Algo deu errado. Tente de novo.", "Something went wrong. Try again."));
     } catch {
-      setGeral("Sem conexão com o servidor. Confira sua internet e tente de novo.");
+      setGeral(t("Sem conexão com o servidor. Confira sua internet e tente de novo.", "Couldn't reach the server. Check your connection and try again."));
     }
   });
 
@@ -65,9 +72,9 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
     return (
       <div role="status" className="grid min-h-[420px] bg-white place-content-center justify-items-center gap-5 rounded-xl p-10 text-center shadow-3">
         <Lacre className="carimbo" tamanho={132} />
-        <p className="h3">Pronto, {fim.nome}.</p>
+        <p className="h3">{t("Pronto", "Done")}, {fim.nome}.</p>
         <p className="max-w-[36ch] text-sepia">
-          {fim.teste ? "Os dados passaram na validação, mas este é o modo de teste: nada foi salvo." : "Você está na lista de espera. Avisamos quando a Rubrika abrir."}
+          {fim.teste ? t("Os dados passaram na validação, mas este é o modo de teste: nada foi salvo.", "Your details passed validation, but this is test mode: nothing was saved.") : t("Você está na lista de espera. Avisamos quando a Rubrika abrir.", "You're on the waitlist. We'll let you know when Rubrika opens.")}
         </p>
       </div>
     );
@@ -77,23 +84,23 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
 
   return (
     <form onSubmit={enviar} noValidate className="relative flex flex-col gap-5 rounded-xl bg-white p-5 shadow-3 sm:p-9">
-      <Campo id="nome" rotulo="Nome completo" erro={errors.nome?.message} ok={ok("nome")}>
+      <Campo id="nome" rotulo={t("Nome completo", "Full name")} erro={errors.nome?.message} ok={ok("nome")}>
         <input {...register("nome")} {...aria("nome")} autoComplete="name" className={entrada(!!errors.nome, ok("nome"))} />
       </Campo>
 
-      <Campo id="email" rotulo="E-mail" erro={errors.email?.message} ok={ok("email") && !sugestao}
+      <Campo id="email" rotulo={t("E-mail", "Email")} erro={errors.email?.message} ok={ok("email") && !sugestao}
         abaixo={sugestao && (
-          <p className="pt-1.5 text-[14px] text-sepia">Você quis dizer{" "}
+          <p className="pt-1.5 text-[14px] text-sepia">{t("Você quis dizer", "Did you mean")}{" "}
             <button type="button" className="font-medium text-rubrika-700 underline" onClick={() => setValue("email", sugestao.email, { shouldValidate: true, shouldTouch: true })}>@{sugestao.dominio}</button>?
           </p>
         )}>
         <input {...register("email")} {...aria("email")} type="email" autoComplete="email" className={entrada(!!errors.email, ok("email") && !sugestao)} />
       </Campo>
 
-      <Campo id="telefone" rotulo="Celular" erro={errors.telefone?.message} ok={ok("telefone")}>
+      <Campo id="telefone" rotulo={t("Celular", "Mobile phone")} erro={errors.telefone?.message} ok={ok("telefone")}>
         <div className="flex gap-2">
-          <select {...register("pais", { onChange: () => { if (v.telefone) void trigger("telefone"); } })} aria-label="País do telefone" className={`h-[52px] shrink-0 rounded-md border border-pergaminho-escuro bg-white/70 px-3 ${FOCO}`}>
-            {PAISES.map(([c, , d, n]) => <option key={c} value={c} aria-label={`${n} ${d}`}>{c} {d}</option>)}
+          <select {...register("pais", { onChange: () => { if (v.telefone) void trigger("telefone"); } })} aria-label={t("País do telefone", "Phone country")} className={`h-[52px] shrink-0 rounded-md border border-pergaminho-escuro bg-white/70 px-3 ${FOCO}`}>
+            {PAISES.map(([c, , d, pt, en]) => <option key={c} value={c} aria-label={`${t(pt, en)} ${d}`}>{c} {d}</option>)}
           </select>
           <input {...telefone} {...aria("telefone")} type="tel" autoComplete="tel-national" placeholder={v.pais === "BR" ? "(11) 91234-5678" : undefined}
             onChange={(e) => {
@@ -105,11 +112,11 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
       </Campo>
 
       <fieldset>
-        <legend className="mb-1.5 text-[14px] font-medium">Você é</legend>
+        <legend className="mb-1.5 text-[14px] font-medium">{t("Você é", "You are a")}</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {PERFIS.map(([val, t]) => (
+          {PERFIS[l].map(([val, nome]) => (
             <label key={val} className="relative grid min-h-12 cursor-pointer place-items-center rounded-full border border-pergaminho-escuro bg-white/70 px-2 text-[15px] transition-colors hover:border-rubrika-500 has-checked:border-rubrika-700 has-checked:bg-rubrika-700 has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-rubrika-300">
-              <input type="radio" value={val} {...register("perfil", revalida("perfil"))} aria-describedby="perfil-erro" className="sr-only" />{t}
+              <input type="radio" value={val} {...register("perfil", revalida("perfil"))} aria-describedby="perfil-erro" className="sr-only" />{nome}
             </label>
           ))}
         </div>
@@ -117,12 +124,12 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Campo id="nivel" rotulo="Nível de ensino" opcional>
+        <Campo id="nivel" rotulo={t("Nível de ensino", "Education level")} opcional>
           <select {...register("nivel")} id="nivel" className={entrada()}>
-            <option value="">Selecionar</option><option value="fundamental">Fundamental</option><option value="medio">Médio</option><option value="superior">Superior</option><option value="pos">Pós</option>
+            <option value="">{t("Selecionar", "Select")}</option><option value="fundamental">{t("Fundamental", "Middle school")}</option><option value="medio">{t("Médio", "High school")}</option><option value="superior">{t("Superior", "College")}</option><option value="pos">{t("Pós", "Graduate")}</option>
           </select>
         </Campo>
-        <Campo id="instituicao" rotulo="Escola / instituição" opcional erro={errors.instituicao?.message}>
+        <Campo id="instituicao" rotulo={t("Escola / instituição", "School / institution")} opcional erro={errors.instituicao?.message}>
           <input {...register("instituicao")} {...aria("instituicao")} autoComplete="organization" maxLength={120} className={entrada(!!errors.instituicao)} />
         </Campo>
       </div>
@@ -130,21 +137,21 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
       <div className="flex flex-col gap-3 text-[14px] leading-snug text-sepia">
         {pedeResponsavel(v.perfil, v.nivel) && (
           <div className="rounded-md bg-rubrika-100 p-4 text-tinta">
-            <label className="flex gap-3"><input type="checkbox" {...register("responsavel", revalida("responsavel"))} aria-describedby="responsavel-erro" className={caixa} />Se você é menor de idade: tenho autorização do meu responsável para fazer este cadastro.</label>
+            <label className="flex gap-3"><input type="checkbox" {...register("responsavel", revalida("responsavel"))} aria-describedby="responsavel-erro" className={caixa} />{t("Se você é menor de idade: tenho autorização do meu responsável para fazer este cadastro.", "If you're under 18: my parent or guardian allowed me to sign up.")}</label>
             <Erro id="responsavel">{errors.responsavel?.message}</Erro>
           </div>
         )}
         <div>
           <label className="flex gap-3"><input type="checkbox" {...register("privacidade", revalida("privacidade"))} aria-describedby="privacidade-erro" className={caixa} />
-            <span>Li e aceito a <a href="/privacidade" target="_blank" className="text-rubrika-700 underline">Política de Privacidade</a>.</span></label>
+            <span>{t("Li e aceito a ", "I have read and accept the ")}<a href="/privacidade" target="_blank" className="text-rubrika-700 underline">{t("Política de Privacidade", "Privacy Policy")}</a>.</span></label>
           <Erro id="privacidade">{errors.privacidade?.message}</Erro>
         </div>
-        <label className="flex gap-3"><input type="checkbox" {...register("novidades")} className={caixa} />Quero receber novidades por e-mail e WhatsApp.</label>
+        <label className="flex gap-3"><input type="checkbox" {...register("novidades")} className={caixa} />{t("Quero receber novidades por e-mail e WhatsApp.", "Send me news by email and WhatsApp.")}</label>
       </div>
 
       <div aria-hidden className="absolute size-0 overflow-hidden"><input {...register("site")} tabIndex={-1} autoComplete="off" /></div>
 
-      <button type="submit" disabled={isSubmitting} className="btn btn-p mt-1 w-full">{isSubmitting ? "Enviando…" : "Entrar na lista de espera"}</button>
+      <button type="submit" disabled={isSubmitting} className="btn btn-p mt-1 w-full">{isSubmitting ? t("Enviando…", "Sending…") : t("Entrar na lista de espera", "Join the waitlist")}</button>
       <p role="alert" className="text-[14px] text-rubrika-700 empty:hidden">{geral && `⚠ ${geral}`}</p>
     </form>
   );

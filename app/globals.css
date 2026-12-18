@@ -50,7 +50,9 @@
 .noite { --tinta-viva: #f02a49; background: #120d0c; color: #fbf8f3; }
 
 @layer base {
-  html { scrollbar-color: #a8293f #120d0c; background: #120d0c; }
+  /* A barra padrão dá lugar à BarraDeTinta */
+  html { scrollbar-width: none; background: #120d0c; }
+  html::-webkit-scrollbar { display: none; }
   body { overflow-x: clip; background: #fbf8f3; color: #1f1a17; font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
   ::selection { background: #c8152f; color: #fff; }
   :focus-visible { outline: 3px solid #e3a9b2; outline-offset: 2px; }
@@ -132,6 +134,8 @@
 @keyframes onda { from { transform: scaleY(0.4); } }
 .reacao { animation: subir 2.4s linear infinite; animation-delay: calc(var(--i) * -0.4s); }
 @keyframes subir { 0% { opacity: 0; transform: translate(0, 0); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -200px); } }
+.voa { animation: voa 2.6s var(--ease-papel) forwards; }
+@keyframes voa { 0% { opacity: 0; transform: translate(0, 24px) scale(0.5); } 12% { opacity: 1; transform: translate(0, 0) scale(1.05); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--sobe)) scale(1); } }
 .entra { animation: entra 520ms var(--ease-papel) both; }
 @keyframes entra { from { opacity: 0; transform: translateX(32px); } }
 .sobe { animation: sobe 620ms var(--ease-papel) both; animation-delay: var(--atraso, 0ms); }

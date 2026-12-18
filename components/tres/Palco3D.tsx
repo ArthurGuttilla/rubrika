@@ -3,7 +3,7 @@ import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import * as THREE from "three";
-import { Balao, Carteira, Cartas, Claquete, Documento, Envelope, Fone, Gota, Lacre3D, Livros, Mapa, Placa, Vinil } from "./Objetos";
+import { Balao, C, Carteira, Cartas, Claquete, Documento, Envelope, Fone, Gota, Lacre3D, Livros, Mapa, Placa, Vinil } from "./Objetos";
 
 /** Compila os materiais em segundo plano antes do primeiro quadro, para a rolagem não travar. */
 function Prepara({ pronto }: { pronto: () => void }) {
@@ -34,14 +34,14 @@ function Palco({ children, claro, sombra = -1.75, z = 7 }: { children: ReactNode
   }, []);
   return (
     <div ref={ref} className="size-full" aria-hidden>
-      {montado && <Canvas shadows="percentage" dpr={[1, 1.75]} frameloop={calmo ? "demand" : ativo && compilado ? "always" : "never"} camera={{ position: [0, 0.4, z], fov: 34 }} gl={{ alpha: true, antialias: true }} eventSource={typeof document === "undefined" ? undefined : document.body} eventPrefix="client" style={{ pointerEvents: "none" }}>
-        <ambientLight intensity={claro ? 1.1 : 0.25} />
-        <directionalLight position={[4, 6, 5]} intensity={claro ? 2.5 : 2.6} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
-        <directionalLight position={[-6, 2, -3]} intensity={claro ? 0.8 : 4} color={claro ? "#ffd9c2" : "#ff2f50"} />
+      {montado && <Canvas shadows="percentage" dpr={[1, 1.75]} frameloop={calmo ? "demand" : ativo && compilado ? "always" : "never"} camera={{ position: [0, 0.4, z], fov: 34 }} gl={{ alpha: true, antialias: true }} style={{ pointerEvents: "none" }}>
+        <ambientLight intensity={claro ? 1.1 : 0.35} color={claro ? "#fff0dc" : "#ffffff"} />
+        <directionalLight position={[4, 6, 5]} intensity={claro ? 2.3 : 2.6} color="#fff4e6" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
+        <directionalLight position={[-6, 2, -3]} intensity={claro ? 0.7 : 2.6} color={claro ? "#ffe9d6" : "#e5203f"} />
         <Environment resolution={128} frames={1}>
           <Lightformer intensity={2.4} position={[0, 5, 2]} rotation={[Math.PI / 2, 0, 0]} scale={[8, 4, 1]} />
           <Lightformer intensity={1.6} position={[5, 1, 3]} rotation={[0, -Math.PI / 2, 0]} scale={[5, 3, 1]} color="#ffe6d0" />
-          <Lightformer intensity={claro ? 1 : 2.4} position={[-5, 0, 1]} rotation={[0, Math.PI / 2, 0]} scale={[5, 4, 1]} color={claro ? "#fff" : "#ff4a63"} />
+          <Lightformer intensity={claro ? 0.8 : 1.4} position={[-5, 0, 1]} rotation={[0, Math.PI / 2, 0]} scale={[5, 4, 1]} color={claro ? "#fff" : "#e5203f"} />
         </Environment>
         {children}
         <Prepara pronto={aoCompilar} />
@@ -51,19 +51,19 @@ function Palco({ children, claro, sombra = -1.75, z = 7 }: { children: ReactNode
   );
 }
 
-/** Mostra um objeto por vez: o que sai encolhe girando, o que entra cresce. Também reage ao cursor. */
+/** Mostra um objeto por vez: o que sai encolhe girando, o que entra cresce. Não segue o cursor. */
 function Troca({ itens, ativo }: { itens: ComponentType[]; ativo: number }) {
   const refs = useRef<(THREE.Group | null)[]>([]);
-  useFrame(({ clock, pointer }, dt) => {
+  useFrame(({ clock }, dt) => {
     const d = Math.min(dt, 0.05);
     refs.current.forEach((g, i) => {
       if (!g) return;
       const s = THREE.MathUtils.damp(g.scale.x, i === ativo ? 1 : 0.0001, i === ativo ? 5 : 9, d);
       g.scale.setScalar(s);
       g.visible = s > 0.01;
-      const giro = -0.35 + pointer.x * 0.55 + (1 - s) * (i < ativo ? -3 : 3) + Math.sin(clock.elapsedTime * 0.5) * 0.14;
+      const giro = -0.35 + (1 - s) * (i < ativo ? -3 : 3) + Math.sin(clock.elapsedTime * 0.5) * 0.14;
       g.rotation.y = THREE.MathUtils.damp(g.rotation.y, giro, 6, d);
-      g.rotation.x = THREE.MathUtils.damp(g.rotation.x, 0.16 - pointer.y * 0.25, 5, d);
+      g.rotation.x = THREE.MathUtils.damp(g.rotation.x, 0.16, 5, d);
       g.position.y = Math.sin(clock.elapsedTime * 1.1) * 0.08 + (1 - s) * (i < ativo ? 1.6 : -1.6);
     });
   });
@@ -78,10 +78,10 @@ export function ObjetosDeFormato({ ativo }: { ativo: number }) { return <Palco z
 
 function Girando({ children }: { children: ReactNode }) {
   const g = useRef<THREE.Group>(null);
-  useFrame(({ clock, pointer }) => {
+  useFrame(({ clock }) => {
     if (!g.current) return;
-    g.current.rotation.y += (pointer.x * 0.9 + Math.sin(clock.elapsedTime * 0.6) * 0.25 - g.current.rotation.y) * 0.06;
-    g.current.rotation.x += (-pointer.y * 0.6 - 0.1 - g.current.rotation.x) * 0.06;
+    g.current.rotation.y = Math.sin(clock.elapsedTime * 0.6) * 0.3;
+    g.current.rotation.x = -0.1 + Math.sin(clock.elapsedTime * 0.4) * 0.05;
   });
   return <group ref={g}>{children}</group>;
 }
@@ -89,9 +89,9 @@ export function CenaLacre() { return <Palco claro z={7} sombra={-1.85}><Girando>
 export function CenaTinteiros({ pulo }: { pulo?: boolean }) {
   return (
     <Palco claro z={6.4} sombra={-0.98}>
-      <group position={[-1.95, -0.12, -0.3]} scale={0.85}><Gota cor="#2c55a8" fase={1.2} pulo={pulo} /></group>
-      <group position={[0, 0, 0.3]}><Gota cor="#b0142e" pulo={pulo} /></group>
-      <group position={[1.85, -0.26, 0]} scale={0.72}><Gota cor="#d19a3a" fase={2.6} pulo={pulo} /></group>
+      <group position={[-1.95, -0.12, -0.3]} scale={0.85}><Gota cor={C.sepia} fase={1.2} pulo={pulo} /></group>
+      <group position={[0, 0, 0.3]}><Gota cor={C.viva} pulo={pulo} /></group>
+      <group position={[1.85, -0.26, 0]} scale={0.72}><Gota cor={C.tinta} fase={2.6} pulo={pulo} /></group>
     </Palco>
   );
 }

@@ -1,4 +1,5 @@
-import { SITUACOES, type Beneficio } from "@/lib/beneficios";
+import { localiza, SITUACOES, type Beneficio } from "@/lib/beneficios";
+import { useIdioma } from "../Idioma";
 
 export function Logo({ b, tamanho = 48 }: { b: Beneficio; tamanho?: number }) {
   const caixa = { width: tamanho, height: tamanho };
@@ -23,24 +24,26 @@ const TOM: Record<Beneficio["situacao"], string> = {
   verificar: "bg-ouro/20 text-[#6b4e1c]",
 };
 
-export function Cartao({ b, grande }: { b: Beneficio; grande?: boolean }) {
+export function Cartao({ b: original, grande }: { b: Beneficio; grande?: boolean }) {
+  const { l, t } = useIdioma();
+  const b = localiza(original, l);
   return (
     <article className={`flex h-full flex-col rounded-xl bg-white p-6 shadow-1 transition-shadow hover:shadow-2 ${grande ? "lg:p-8" : ""} ${b.situacao === "encerrada" ? "opacity-75" : ""}`}>
       <div className="flex items-start justify-between gap-4">
         <Logo b={b} tamanho={grande ? 56 : 48} />
-        <span className={`rounded-full px-3 py-1 text-[13px] font-medium whitespace-nowrap ${TOM[b.situacao]}`}>{SITUACOES[b.situacao]}</span>
+        <span className={`rounded-full px-3 py-1 text-[13px] font-medium whitespace-nowrap ${TOM[b.situacao]}`}>{SITUACOES[l][b.situacao]}</span>
       </div>
       <p className="mt-5 text-[14px] text-sepia">{b.empresa}</p>
       <h3 className={`mt-1 leading-tight font-medium tracking-tight ${grande ? "text-[clamp(24px,2.2vw,32px)]" : "text-[21px]"}`}>{b.programa}</h3>
       <p className={`mt-3 text-tinta/85 ${grande ? "text-[17px]" : "text-[15px]"} leading-snug`}>{b.descricao}</p>
       {b.nota && <p className="mt-3 text-[14px] leading-snug text-sepia">{b.nota}</p>}
       <dl className="mt-auto grid gap-1 border-t border-pergaminho-escuro pt-4 text-[14px] [&_dt]:shrink-0 [&_dt]:text-sepia max-lg:mt-6 lg:mt-6">
-        <div className="flex gap-2"><dt>Para</dt><dd>{b.publico}</dd></div>
-        <div className="flex gap-2"><dt>No Brasil</dt><dd>{b.brasil}</dd></div>
+        <div className="flex gap-2"><dt>{t("Para", "For")}</dt><dd>{b.publico}</dd></div>
+        <div className="flex gap-2"><dt>{t("No Brasil", "In Brazil")}</dt><dd>{b.brasil}</dd></div>
       </dl>
       {b.link && (
         <a href={b.link} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex w-fit items-center gap-1 text-[14px] font-medium text-rubrika-700 hover:underline">
-          Página oficial <span aria-hidden>↗</span><span className="sr-only">(abre em nova aba)</span>
+          {t("Página oficial", "Official page")} <span aria-hidden>↗</span><span className="sr-only">{t("(abre em nova aba)", "(opens in a new tab)")}</span>
         </a>
       )}
     </article>
@@ -48,7 +51,9 @@ export function Cartao({ b, grande }: { b: Beneficio; grande?: boolean }) {
 }
 
 /** Versão sem conteúdo, para o trecho borrado: o texto real só chega a quem deixa o contato. */
-export function CartaoFechado({ b }: { b: Beneficio }) {
+export function CartaoFechado({ b: original }: { b: Beneficio }) {
+  const { l } = useIdioma();
+  const b = localiza(original, l);
   return (
     <div className="flex h-full flex-col rounded-xl bg-white p-6 shadow-1">
       <Logo b={b} />
