@@ -10,8 +10,9 @@ export function Nav() {
   const { t } = useIdioma();
   const links = [
     ["/#formas", t("Como funciona", "How it works")],
-    ["/#professores", t("Para professores", "For teachers")],
-    ["/#alunos", t("Para alunos", "For students")],
+    ["/#alunos", t("Alunos", "Students")],
+    ["/#professores", t("Professores", "Teachers")],
+    ["/#instituicoes", t("Instituições", "Institutions")],
     ["/beneficios", t("Benefícios", "Perks")],
   ] as const;
   return (

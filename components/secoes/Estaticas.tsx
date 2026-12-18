@@ -65,41 +65,6 @@ export function DepoisDoSinal() {
   );
 }
 
-const PROFESSOR = {
-  pt: ["Todo o material num lugar só, com versões", "Provas e atividades geradas em minutos", "Celular como passador de slides", "Dúvidas e reações da turma em tempo real", "Resumo da aula com checagem factual"],
-  en: ["All your material in one place, with versions", "Tests and activities generated in minutes", "Your phone as a slide clicker", "Class questions and reactions in real time", "Class summaries with fact-checking"],
-};
-const ALUNO = {
-  pt: ["Converse com o material, com a fonte sempre citada", "Flashcards, quiz, áudio ou vídeo", "Slides no celular e mão levantada digital", "Anotações nas margens", "Plantão com o professor fora da sala"],
-  en: ["Chat with the material, always with the source cited", "Flashcards, quizzes, audio or video", "Slides on your phone and a digital raised hand", "Notes in the margins", "Office hours with the teacher outside class"],
-};
-
-function Leitura({ id, titulo, itens, className }: { id: string; titulo: string; itens: string[]; className: string }) {
-  return (
-    <div id={id} className={`px-[clamp(20px,3.4vw,56px)] py-16 lg:py-24 ${className}`}>
-      <h3 className="h2 max-w-[9ch]">{titulo}</h3>
-      <ul className="mt-12 lg:mt-20">
-        {itens.map((item, i) => (
-          <li key={i} className="flex items-center gap-5 border-t border-current/20 py-5 text-[clamp(18px,1.45vw,22px)] leading-snug">
-            <Tinta tipo="visto" grosso={6} cor="#fff" seed={i + 2} atraso={i * 90} ms={500} className="h-7 w-8 shrink-0" />{item}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export function DuasLeituras() {
-  const { l, t } = useIdioma();
-  return (
-    <section className="grid lg:grid-cols-2">
-      <h2 className="sr-only">{t("Para professores e para alunos", "For teachers and for students")}</h2>
-      <Leitura key={"p" + l} id="professores" titulo={t("Para quem ensina", "For those who teach")} itens={PROFESSOR[l]} className="bg-rubrika-700 text-white" />
-      <Leitura key={"a" + l} id="alunos" titulo={t("Para quem aprende", "For those who learn")} itens={ALUNO[l]} className="bg-lazuli text-white" />
-    </section>
-  );
-}
-
 const PRINCIPIOS = {
   pt: [
     ["O material é do professor.", "A IA responde com base nele e mostra a fonte."],
@@ -119,10 +84,10 @@ export function Confianca() {
   const { l, t } = useIdioma();
   return (
     <section className="secao bg-velino">
-      <div className="folio grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.1fr]">
-        <div className="lg:sticky lg:top-24 lg:self-start">
+      <div className="folio grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.1fr]">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <h2 className="h2">{t("Feito com cuidado, porque são", "Built with care, because they're")} <Tinta key={l} tipo="circulo" grosso={8} seed={7} className="ml-[0.12em]">{t("alunos.", "students.")}</Tinta></h2>
-          <div className="mt-4 h-[340px] lg:h-[min(52vh,520px)]"><CenaLacre /></div>
+          <div className="mt-4 h-[340px] min-w-0 overflow-hidden lg:h-[min(52vh,520px)]"><CenaLacre /></div>
         </div>
         <dl className="lg:pt-[30vh]">
           {PRINCIPIOS[l].map(([tit, d]) => (
