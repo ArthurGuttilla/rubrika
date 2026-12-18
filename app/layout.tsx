@@ -4,6 +4,7 @@ import { Colofao } from "@/components/Colofao";
 import { IdiomaProvider } from "@/components/Idioma";
 import { Nav } from "@/components/Nav";
 import { BarraDeTinta } from "@/components/BarraDeTinta";
+import { DicaDeRolagem } from "@/components/DicaDeRolagem";
 import { RolagemSuave } from "@/components/RolagemSuave";
 import { tr } from "@/lib/idioma";
 import { idioma } from "@/lib/idiomaServidor";
@@ -37,6 +38,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <a href="#conteudo" className="btn btn-p fixed top-4 left-4 z-[60] -translate-y-24 focus:translate-y-0">{tr(l, "Pular para o conteúdo", "Skip to content")}</a>
           <RolagemSuave />
           <BarraDeTinta />
+          <DicaDeRolagem />
           <Nav />
           <main id="conteudo">{children}</main>
           <Colofao />

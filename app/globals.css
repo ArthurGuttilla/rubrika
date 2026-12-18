@@ -209,3 +209,9 @@
 @keyframes flutua { from { transform: translateY(-6px) rotate(-0.6deg); } to { transform: translateY(6px) rotate(0.6deg); } }
 .pula { animation: pula 520ms var(--ease-tinta) 3; }
 @keyframes pula { 50% { transform: translateY(-16px); } }
+
+/* Aviso de rolagem: a seta é riscada para baixo, espera e recomeça */
+.dica-seta { --a: 1; animation: dica-seta 2.8s var(--ease-pena) infinite; }
+@keyframes dica-seta { 0% { --a: 0; opacity: 1; transform: none; } 35%, 70% { --a: 1; opacity: 1; transform: none; } 92%, 100% { --a: 1; opacity: 0; transform: translateY(8px); } }
+/* sobre foto clara o vermelho se perde: uma sombra de tinta escura atrás da nota segura o contraste */
+.dica-sombra::before { content: ""; position: absolute; z-index: -1; inset: -48px -26px; background: radial-gradient(closest-side, rgba(18,13,12,.88), rgba(18,13,12,.7) 45%, transparent); }
