@@ -12,6 +12,7 @@ export type LeadRegistro = {
   /** Na lista de espera é o aceite marcado; nos benefícios, o aviso exibido junto do botão. */
   consentimento_privacidade: { data: string; versao: string; ip: string; forma: "caixa" | "aviso" };
   consentimento_marketing: string | null;
+  /** Rótulo da lista no banco, usado pelas visões do D1. Não muda com o endereço da página (hoje /perks). */
   origem: "/" | "/beneficios";
   status: "pendente";
   /** Código de quem convidou. Só é guardado se existir. */

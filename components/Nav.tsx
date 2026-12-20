@@ -40,7 +40,7 @@ export function Nav() {
     ["/#instituicoes", t("Instituições", "Institutions")],
   ] as const;
   const comoFunciona = ["/#formas", t("Como funciona", "How it works")] as const;
-  const beneficios = ["/beneficios", t("Benefícios", "Perks")] as const;
+  const beneficios = ["/perks", t("Benefícios", "Perks")] as const;
 
   // A lista fecha com Esc ou com um clique fora dela.
   useEffect(() => {

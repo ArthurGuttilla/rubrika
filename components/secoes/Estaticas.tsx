@@ -106,7 +106,7 @@ export function ChamadaBeneficios() {
     <section className="secao bg-rubrika-900 text-velino">
       <div className="folio">
         <h2 className="gigante max-w-[16ch]">{t("Descontos e ferramentas para educação,", "Discounts and tools for education,")} <Tinta key={l} tipo="sublinhado" grosso={10} cor="#E3A9B2">{t("num só lugar.", "in one place.")}</Tinta></h2>
-        <Link href="/beneficios" className="btn btn-claro mt-14">{t("Ver benefícios", "See perks")}</Link>
+        <Link href="/perks" className="btn btn-claro mt-14">{t("Ver benefícios", "See perks")}</Link>
       </div>
     </section>
   );

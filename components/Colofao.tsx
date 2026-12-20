@@ -12,7 +12,7 @@ export function Colofao() {
         <div className="flex flex-wrap justify-between gap-x-10 gap-y-5 text-[15px]">
           <div className="flex flex-wrap gap-x-7 gap-y-2">
             <Link href="/#lista" className="hover:underline">{t("Lista de espera", "Waitlist")}</Link>
-            <Link href="/beneficios" className="hover:underline">{t("Benefícios", "Perks")}</Link>
+            <Link href="/perks" className="hover:underline">{t("Benefícios", "Perks")}</Link>
             <Link href="/privacidade" className="hover:underline">{t("Privacidade", "Privacy")}</Link>
             <MudarMedicao className="hover:underline" />
           </div>
