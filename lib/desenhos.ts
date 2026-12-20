@@ -393,5 +393,111 @@ const XADREZ: Figura = {
   ],
 };
 
-export const DESENHOS_BLOG = { xadrez: XADREZ, ava: AVA, sala: SALA, presente: PRESENTE };
+/** Um farol na beira do porto: a luz vermelha sai do Recife e chega a outros pontos, ligados em rede. */
+const torre: P[] = [[92, 246], [108, 106], [152, 106], [168, 246]];
+const faixa = (a: number, b: number): P[] => { const x = (t: number, l: 1 | -1) => 130 + l * (22 + 16 * t); return [[x(a, -1), 106 + 140 * a], [x(a, 1), 106 + 140 * a], [x(b, 1), 106 + 140 * b], [x(b, -1), 106 + 140 * b]]; };
+const NOS: P[] = [[262, 54], [330, 84], [286, 130], [358, 146]];
+const FAROL: Figura = {
+  linhas: [
+    { pts: poli(torre), g: 4 },
+    { pts: reta([98, 104], [162, 104]), g: 4.4 },
+    { pts: poli([[112, 102], [112, 68], [148, 68], [148, 102]], false), g: 3.4 },
+    { pts: poli([[104, 68], [130, 42], [156, 68]]), g: 3.6 },
+    { pts: reta([130, 42], [130, 26]), g: 3 },
+    { pts: poli([[122, 246], [122, 222], [138, 222], [138, 246]], false), g: 2.6 },
+    { pts: [[40, 250], [100, 246], [170, 248], [230, 252]], g: 4 },
+    ...[[214, 264, 160], [60, 276, 190], [250, 282, 110]].map(([x, y, w]): Linha => ({ pts: Array.from({ length: 9 }, (_, i) => [x + (w * i) / 8, y + (i % 2 ? -5 : 3)] as P), cor: "suave", g: 2.4 })),
+    { pts: elip(130, 86, 9), cor: "viva", g: 3.4 },
+    ...tracejado([[158, 82], [204, 66], [250, 55]], "viva", 3.2),
+    ...tracejado([[158, 92], [216, 110], [274, 128]], "viva", 3.2),
+    ...([[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]] as const).map(([a, b]): Linha => ({ pts: reta(lerp(NOS[a], NOS[b], 0.18), lerp(NOS[a], NOS[b], 0.82)), g: 2.2 })),
+    ...NOS.map(([x, y]): Linha => ({ pts: elip(x, y, 10), g: 3 })),
+  ],
+  manchas: [
+    ...[[0.2, 0.4], [0.6, 0.8]].map(([a, b]): Mancha => ({ d: forma(faixa(a, b), false), cor: "vinho", o: 0.9, de: 0.5 })),
+    { d: circ(130, 86, 8), cor: "viva", de: 0.6 },
+    ...NOS.map(([x, y], i): Mancha => ({ d: circ(x, y, 9), cor: i === 1 ? "viva" : "creme", de: 0.7 })),
+  ],
+};
+
+/** O capelo da formatura e, embaixo, a conversa com a IA: três pontos de quem ainda está escrevendo a regra. */
+const tampo: P[] = [[176, 34], [316, 88], [176, 142], [36, 88]];
+const copa: P[] = [[96, 114], [98, 160], [134, 178], [176, 184], [218, 178], [254, 160], [256, 114], [176, 142]];
+const fala: P[] = [[222, 196], [352, 196], [352, 256], [262, 256], [240, 276], [242, 256], [222, 256]];
+const CAPELO: Figura = {
+  linhas: [
+    { pts: poli(tampo), g: 4.2 },
+    { pts: [[96, 114], [98, 160], [134, 178], [176, 184], [218, 178], [254, 160], [256, 114]], g: 3.8 },
+    { pts: [[176, 88], [232, 92], [290, 104], [296, 128], [295, 152]], cor: "viva", g: 4 },
+    { pts: poli([[288, 152], [302, 152], [307, 182], [283, 182]]), cor: "viva", g: 3.4 },
+    { pts: reta([295, 156], [295, 180]), cor: "viva", g: 2 },
+    { pts: poli(fala), g: 3.8 },
+    ...[260, 287, 314].map((x): Linha => ({ pts: elip(x, 227, 6), cor: "viva", g: 2.6 })),
+    { pts: reta([48, 214], [186, 212]), g: 3 },
+    { pts: reta([48, 236], [170, 235]), cor: "suave", g: 2.4 },
+    { pts: reta([48, 258], [142, 257]), cor: "suave", g: 2.4 },
+  ],
+  manchas: [
+    { d: forma(copa, false), cor: "vinho", o: 0.9, de: 0.4 },
+    { d: forma(tampo, false), cor: "creme", de: 0.45 },
+    ...[260, 287, 314].map((x): Mancha => ({ d: circ(x, 227, 5.5), cor: "viva", de: 0.7 })),
+  ],
+};
+
+/** Uma escada: a IA mostra o próximo degrau, e quem sobe é o aluno. No alto, a ideia acende. */
+const ALTURAS = [216, 180, 144, 108];
+const escada: P[] = [[52, 254], ...ALTURAS.flatMap((y, i): P[] => [[52 + 64 * i, y], [116 + 64 * i, y]]), [308, 254]];
+const bulbo: P[] = [[266, 78], [262, 66], [248, 54], [246, 36], [258, 20], [276, 14], [294, 20], [306, 36], [304, 54], [290, 66], [286, 78]];
+const DEGRAUS: Figura = {
+  linhas: [
+    { pts: poli(escada, true, 0.08), g: 4 },
+    ...hach([62, 246], [102, 246], 5, [8, -16]),
+    ...tracejado([[72, 196], [104, 158], [138, 160], [166, 122], [202, 124], [234, 84]], "viva", 3.6),
+    { pts: poli([[220, 84], [236, 80], [238, 97]], false), cor: "viva", g: 3.6 },
+    { pts: bulbo, g: 3.8 },
+    { pts: reta([265, 84], [287, 84]), g: 3 },
+    { pts: reta([268, 92], [284, 92]), g: 3 },
+    { pts: [[268, 72], [266, 46], [272, 52], [276, 44], [280, 52], [286, 46], [284, 72]], cor: "viva", g: 2.6 },
+    ...([[[322, 38], [338, 36]], [[316, 14], [330, 4]], [[316, 62], [330, 70]], [[230, 38], [216, 36]]] as [P, P][]).map(([a, b]): Linha => ({ pts: reta(a, b), cor: "viva", g: 3 })),
+  ],
+  manchas: [
+    ...ALTURAS.map((y, i): Mancha => ({ d: forma([[52 + 64 * i, y], [116 + 64 * i, y], [116 + 64 * i, 254], [52 + 64 * i, 254]], false), cor: i % 2 ? "vinho" : "creme", o: 0.9, de: 0.4 + i * 0.08 })),
+    { d: forma(bulbo, false), cor: "creme", de: 0.75 },
+  ],
+};
+
+/** Da prova de marcar às engrenagens em movimento: do que se sabe ao que se faz com isso. */
+const dentes = (cx: number, cy: number, fora: number, dentro: number, n: number, giro = 0): P[] =>
+  Array.from({ length: n }, (_, i) => [[-0.3, dentro], [-0.17, fora], [0.17, fora], [0.3, dentro]].map(([a, r]): P => {
+    const t = ((i + a) / n) * Math.PI * 2 + giro;
+    return [cx + Math.cos(t) * r, cy + Math.sin(t) * r];
+  })).flat();
+const gabarito: P[] = [[44, 62], [164, 56], [170, 238], [50, 244]];
+const grande = dentes(284, 172, 62, 48, 10);
+const pequena = dentes(336, 80, 42, 30, 7, 0.5);
+const ENGRENAGENS: Figura = {
+  linhas: [
+    { pts: poli(gabarito), g: 4 },
+    ...[94, 130, 166, 202].flatMap((y, i): Linha[] => [
+      { pts: elip(70, y, 9), g: 2.8 },
+      { pts: reta([90, y], [i % 2 ? 134 : 148, y - 2]), cor: "suave", g: 2.6 },
+    ]),
+    { pts: poli([[62, 128], [69, 136], [84, 114]], false), cor: "viva", g: 4 },
+    ...tracejado([[178, 172], [196, 172], [212, 172]], "viva", 3.6),
+    { pts: poli([[202, 162], [214, 172], [202, 182]], false), cor: "viva", g: 3.6 },
+    { pts: poli(grande), g: 3.8 },
+    { pts: elip(284, 172, 18), g: 3.4 },
+    { pts: poli(pequena), g: 3.6 },
+    { pts: elip(336, 80, 11), g: 3 },
+  ],
+  manchas: [
+    { d: forma(gabarito, false), cor: "creme", de: 0.4 },
+    { d: forma(grande, false), cor: "vinho", o: 0.9, de: 0.55 },
+    { d: circ(284, 172, 17), cor: "creme", de: 0.65 },
+    { d: forma(pequena, false), cor: "viva", de: 0.65 },
+    { d: circ(336, 80, 10), cor: "creme", de: 0.75 },
+  ],
+};
+
+export const DESENHOS_BLOG = { engrenagens: ENGRENAGENS, degraus: DEGRAUS, capelo: CAPELO, farol: FAROL, xadrez: XADREZ, ava: AVA, sala: SALA, presente: PRESENTE };
 export type DesenhoBlog = keyof typeof DESENHOS_BLOG;

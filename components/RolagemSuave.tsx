@@ -19,7 +19,7 @@ export function RolagemSuave() {
     });
     const lenis: Lenis = new Lenis({
       lerp: 0.12,
-      anchors: { offset: -80 },
+      anchors: true,
       virtualScroll: (d) => {
         if (!largo.matches || !d.event.type.startsWith("wheel") || !presa(lenis.animatedScroll)) return true;
         const s = Math.sign(d.deltaY);

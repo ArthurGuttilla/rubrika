@@ -108,7 +108,8 @@ export function Formatos() {
   const f = FORMAS[ativo];
 
   return (
-    <section id="formas" ref={ref} className="cena noite" style={{ "--h": "640vh" } as CSSProperties}>
+    <section id="how-it-works" ref={ref} className="cena noite" style={{ "--h": "640vh" } as CSSProperties}>
+      <span id="formas" aria-hidden className="absolute top-0" />{/* endereço antigo: links já compartilhados continuam abrindo aqui */}
       <div className="palco">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(48%_58%_at_52%_52%,rgba(139,30,50,.5),transparent)]" />
         <div className="absolute inset-x-0 top-[15%] h-[34%] lg:inset-y-0 lg:top-[4%] lg:right-[27%] lg:left-[29%] lg:h-[96%]"><Objetos ativo={ativo} /></div>

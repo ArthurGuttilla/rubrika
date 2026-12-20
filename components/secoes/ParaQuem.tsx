@@ -9,7 +9,7 @@ export function ParaQuem() {
   const portas = [
     ["alunos", "/student", "bg-lazuli", t("Alunos", "Students"), t("O material vira conversa, flashcards, quiz, áudio ou vídeo.", "The material becomes a chat, flashcards, a quiz, audio or video.")],
     ["professores", "/teachers", "bg-rubrika-700", t("Professores", "Teachers"), t("Provas em minutos, o celular como passador de slides e a turma participando.", "Tests in minutes, your phone as a slide clicker and a class that takes part.")],
-    ["instituicoes", "/institutions", "bg-noite", t("Instituições", "Institutions"), t("Um AVA alinhado às regras do MEC, com a marca da instituição.", "A VLE aligned with MEC rules, carrying the institution's brand.")],
+    ["instituicoes", "/institutions", "bg-noite", t("Instituições", "Institutions"), t("Um AVA alinhado às regras do MEC e apoio para criar a política de uso de IA.", "A VLE aligned with MEC rules, plus help creating your AI use policy.")],
   ] as const;
   return (
     <section id="para-quem" className="secao bg-pergaminho">

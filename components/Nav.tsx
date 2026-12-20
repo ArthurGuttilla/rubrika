@@ -39,7 +39,7 @@ export function Nav() {
     ["/teachers", t("Professores", "Teachers")],
     ["/institutions", t("Instituições", "Institutions")],
   ] as const;
-  const comoFunciona = ["/#formas", t("Como funciona", "How it works")] as const;
+  const comoFunciona = ["/#how-it-works", t("Como funciona", "How it works")] as const;
   const listas = [
     { id: "publicos", nome: t("Para quem", "Who it's for"), itens: publicos },
     { id: "conteudo", nome: t("Conteúdo", "Resources"), itens: [["/perks", t("Benefícios", "Perks")], ["/blog", "Blog"]] },

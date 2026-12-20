@@ -7,8 +7,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const l = await idioma();
   const title = tr(l, "Para instituições", "For institutions");
   const description = tr(l,
-    "O que o MEC pede sobre AVA e como a Rubrika centraliza materiais, acompanha o engajamento e leva a marca da instituição.",
-    "What MEC requires about VLEs, and how Rubrika centralizes materials, follows engagement and carries your brand.");
+    "O que o MEC pede sobre AVA, apoio para criar a política de uso de IA e uma plataforma com a marca da instituição.",
+    "What MEC requires about VLEs, help creating your AI use policy, and a platform that carries your brand.");
   return { title, description, openGraph: { title, description, type: "website", siteName: "Rubrika.AI" } };
 }
 

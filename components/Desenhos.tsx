@@ -64,13 +64,13 @@ function Cena({ fig, className = "", ms }: { fig: Figura; className?: string; ms
 export function CenaLacre() { return <Cena fig={LACRE} className="flutua p-[6%]" ms={2000} />; }
 export function CenaTinteiros({ pulo }: { pulo?: boolean }) { return <Cena fig={TINTEIROS} className={pulo ? "pula" : ""} ms={2200} />; }
 
-const FUNDO_BLOG: Record<DesenhoBlog, [string, Tema]> = { ava: ["bg-rubrika-100", "claro"], sala: ["bg-noite", "escuro"], presente: ["bg-white", "claro"], xadrez: ["bg-white", "claro"] };
+const FUNDO_BLOG: Record<DesenhoBlog, [string, Tema]> = { engrenagens: ["bg-rubrika-100", "claro"], degraus: ["bg-white", "claro"], capelo: ["bg-rubrika-100", "claro"], farol: ["bg-white", "claro"], ava: ["bg-rubrika-100", "claro"], sala: ["bg-noite", "escuro"], presente: ["bg-white", "claro"], xadrez: ["bg-white", "claro"] };
 /** Ilustração de um texto do blog, numa moldura com a cor da marca. */
 export function CapaBlog({ nome, className = "" }: { nome: DesenhoBlog; className?: string }) {
   const [ref, visto] = useVista<HTMLDivElement>(true);
   const [cor, tema] = FUNDO_BLOG[nome];
   return (
-    <div ref={ref} aria-hidden className={`grid place-items-center overflow-hidden rounded-lg p-[6%] ${cor} ${className}`}>
+    <div ref={ref} aria-hidden className={`grid grid-cols-[100%] grid-rows-[100%] place-items-center overflow-hidden rounded-lg p-[6%] ${cor} ${className}`}>
       <Desenho fig={DESENHOS_BLOG[nome]} tema={tema} modo={visto ? "desenha" : "espera"} ms={2000} className="size-full" />
     </div>
   );

@@ -4,6 +4,7 @@ import { useIdioma } from "../Idioma";
 import { Tinta } from "../Tinta";
 import { AulaConferida, ChamadaBeneficios, Confianca, DepoisDoSinal } from "./Estaticas";
 import { ListaDeEspera } from "./ListaDeEspera";
+import { PoliticaDeIA } from "./PoliticaDeIA";
 
 const ALUNO = {
   pt: ["Converse com o material, com a fonte sempre citada", "Flashcards, quiz, áudio ou vídeo", "Slides no celular e mão levantada digital", "Anotações nas margens", "Plantão com o professor fora da sala"],
@@ -171,14 +172,17 @@ function Instituicoes() {
   );
 }
 
-function Abertura({ cor, titulo, texto, children }: { cor: string; titulo: ReactNode; texto: string; children: ReactNode }) {
+function Abertura({ cor, titulo, texto, atalho, children }: { cor: string; titulo: ReactNode; texto: string; atalho?: ReactNode; children: ReactNode }) {
   const { t } = useIdioma();
   return (
     <section className={`px-[clamp(20px,3.4vw,56px)] pt-36 pb-20 text-white lg:pt-48 lg:pb-32 ${cor}`}>
       <div className="mx-auto max-w-[1480px]">
         <h1 className="h1 max-w-[14ch]">{titulo}</h1>
         <p className="corpo-l mt-8 max-w-[52ch] text-white/85">{texto}</p>
-        <a href="#lista" className="btn btn-claro mt-9">{t("Entrar na lista de espera", "Join the waitlist")}</a>
+        <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3">
+          <a href="#lista" className="btn btn-claro">{t("Entrar na lista de espera", "Join the waitlist")}</a>
+          {atalho}
+        </div>
         <div className="mt-16 lg:mt-24">{children}</div>
       </div>
     </section>
@@ -226,10 +230,12 @@ export function PaginaInstituicoes() {
     <>
       <div data-secao="instituicoes_abertura">
         <Abertura cor="noite" titulo={<>{t("O AVA deixou de ser", "A VLE is no longer")} <Tinta key={l} tipo="sublinhado" grosso={9}>{t("opcional.", "optional.")}</Tinta></>}
-          texto={t("O MEC chama o LMS de Ambiente Virtual de Aprendizagem (AVA). Com as novas regras do ensino superior, ele passou a ser exigido em boa parte dos cursos.", "MEC, Brazil's Ministry of Education, calls an LMS a Virtual Learning Environment (AVA). Under the new higher-education rules, most programs now need one.")}>
+          texto={t("O MEC chama o LMS de Ambiente Virtual de Aprendizagem (AVA). Com as novas regras do ensino superior, ele passou a ser exigido em boa parte dos cursos.", "MEC, Brazil's Ministry of Education, calls an LMS a Virtual Learning Environment (AVA). Under the new higher-education rules, most programs now need one.")}
+          atalho={<a href="#ai-policy" className="inline-flex min-h-11 items-center text-[16px] underline underline-offset-4">{t("Ver o apoio com a política de IA", "See how we help with AI policy")}</a>}>
           <Instituicoes />
         </Abertura>
       </div>
+      <div data-secao="politica_de_ia"><PoliticaDeIA /></div>
       <div data-secao="principios"><Confianca /></div>
       <div data-secao="lista_de_espera"><ListaDeEspera perfil="gestor" /></div>
     </>
