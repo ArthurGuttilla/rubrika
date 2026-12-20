@@ -11,12 +11,12 @@ import { Tinta } from "../Tinta";
 
 const ETAPAS = {
   pt: [
-    ["Passador de slides", "O celular do professor vira o controle. Toque nas setas."],
+    ["Passador de slides", "O celular do professor vira o controle, e os olhinhos contam quem está com o material aberto."],
     ["Entrar e interagir", "Aponte a câmera do seu celular e entre nesta aula agora. O que você tocar sobe na tela."],
     ["Torneio", "A revisão virou jogo."],
   ],
   en: [
-    ["Slide clicker", "The teacher's phone becomes the remote. Tap the arrows."],
+    ["Slide clicker", "The teacher's phone becomes the remote, and the eyes count who has the material open."],
     ["Join and interact", "Point your phone's camera and join this class right now. Whatever you tap pops up on screen."],
     ["Tournament", "Review turned into a game."],
   ],
@@ -97,6 +97,29 @@ function useCelular(ref: RefObject<HTMLElement | null>, aoTocar: (e: EventoAula)
   return { link: sala && `${location.origin}/aula/${sala}`, conectado };
 }
 
+/** Quantos alunos estão com o material aberto: a turma vai chegando quando a seção aparece. Números de demonstração. */
+const CHEGAM = 17, TURMA = 28;
+function usePresentes(ref: RefObject<HTMLElement | null>) {
+  const [n, setN] = useState(CHEGAM);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setN(TURMA);
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = setInterval(() => setN((v) => Math.min(TURMA, v + 1)), 650);
+    }, { rootMargin: "-40% 0px" });
+    io.observe(ref.current!);
+    return () => { io.disconnect(); clearInterval(timer); };
+  }, [ref]);
+  return n;
+}
+
+function Olhos({ n, className }: { n: number; className: string }) {
+  const { t } = useIdioma();
+  const rotulo = t(`${n} alunos com o material aberto`, `${n} students have the material open`);
+  return <span role="img" aria-label={rotulo} title={rotulo} className={`flex items-center rounded-full tabular-nums ${className}`}><span aria-hidden>👀</span><span aria-hidden key={n} className="cai">{n}</span></span>;
+}
+
 const PODIO = [["2º", "Caio", "740", 58, "#8B1E32"], ["1º", "Lia", "820", 80, "#e5203f"], ["3º", "Noa", "690", 44, "#2B4C8C"]] as const;
 function Podio() {
   const { t } = useIdioma();
@@ -144,6 +167,8 @@ export function AulaAoVivo() {
     else if (e.tipo === "duvida") solta("✋", true);
     else if (e.tipo === "slide") setSlide(e.valor);
   });
+
+  const presentes = usePresentes(ref) + (conectado ? 1 : 0);
 
   // Ao chegar na aba, a turma reage sozinha uma vez, para mostrar como funciona.
   useEffect(() => {
@@ -193,6 +218,7 @@ export function AulaAoVivo() {
                   {etapa === 2 ? <Podio /> : <Slide n={slide} alto={etapa === 1} />}
                   {etapa < 2 && <Simbolo pulso={voando.at(-1)?.id ?? 0} className="absolute top-4 right-4 h-5 w-auto lg:top-9 lg:right-10 lg:h-11" />}
                   {etapa === 0 && <p className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 lg:bottom-6" aria-hidden>{[0, 1, 2].map((i) => <i key={i} className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-6 bg-viva" : "w-1.5 bg-tinta/25"}`} />)}</p>}
+                  {etapa === 0 && <Olhos n={presentes} className="absolute right-3 bottom-3 gap-1.5 bg-white px-3 py-1 text-[14px] font-medium text-tinta shadow-2 lg:right-[124px] lg:bottom-8 lg:gap-2.5 lg:px-5 lg:py-2 lg:text-[26px]" />}
                   {conectado && <p role="status" className="carimbo absolute top-3 left-5 flex items-center gap-2 rounded-full bg-tinta px-3 py-1.5 text-[12px] font-medium text-velino lg:top-9 lg:left-12 lg:px-5 lg:py-2.5 lg:text-[18px]"><i aria-hidden className="size-2 rounded-full bg-viva lg:size-2.5" />{t("Seu celular está na aula", "Your phone is in the class")}</p>}
                   <div aria-hidden className="pointer-events-none absolute right-8 bottom-4 [--sobe:-150px] lg:right-[230px] lg:bottom-12 lg:[--sobe:-330px]">
                     {voando.map((v) => v.mao
@@ -205,7 +231,7 @@ export function AulaAoVivo() {
 
               <div className={`${CELULAR} bottom-0 left-[60px] border-[#2a201e] bg-noite text-velino lg:bottom-[6px] lg:left-[40px] ${prof ? "" : "max-lg:pointer-events-none max-lg:opacity-0"}`} style={pose(prof, 1)}>
                 <div className="h-[104px] shrink-0 overflow-hidden rounded-[18px]"><Slide n={slide} mini /></div>
-                <div className="flex items-center justify-between"><span className="dado">24:10</span><span key={maos} className={`rounded-full px-2.5 py-1 text-[13px] transition-colors ${maos ? "carimbo bg-viva text-noite" : "bg-white/10"}`}>✋ {2 + maos}</span></div>
+                <div className="flex items-center justify-between"><span className="dado">24:10</span><Olhos n={presentes} className="ml-auto mr-1.5 gap-1 bg-velino text-tinta px-2.5 py-1 text-[13px]" /><span key={maos} className={`rounded-full px-2.5 py-1 text-[13px] transition-colors ${maos ? "carimbo bg-viva text-noite" : "bg-white/10"}`}>✋ {2 + maos}</span></div>
                 {etapa === 1 && maos > 0 ? <div key={maos} className="viaja rounded-md bg-velino p-3 text-tinta"><p className="text-[14px] leading-snug">{t("A planta respira de noite também?", "Do plants breathe at night too?")}</p><p className="mt-1.5 text-[12px] text-sepia">{t("Dúvida anônima, agora", "Anonymous question, just now")}</p></div> : <p className="text-[13px] text-white/75">{t(`Slide ${slide + 1} de 3`, `Slide ${slide + 1} of 3`)}</p>}
                 {etapa === 0 && <p className="mt-auto text-center text-[12px] text-white/70">{t("Toque nas setas", "Tap the arrows")}</p>}
                 <div className={`${etapa === 0 ? "mt-2" : "mt-auto"} flex justify-between`}>
