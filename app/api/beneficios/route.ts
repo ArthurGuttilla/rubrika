@@ -1,6 +1,7 @@
 import { tr } from "@/lib/idioma";
 import { idioma } from "@/lib/idiomaServidor";
 import { criaLeadBeneficiosSchema, telefoneE164, VERSAO_POLITICA } from "@/lib/lead";
+import { logPosthog } from "@/lib/posthogLogs";
 import { salvarLead } from "@/lib/salvarLead";
 import { confereEmail, erro, excedeu, ipDe, lerCorpo } from "@/lib/servidorLead";
 
@@ -32,7 +33,11 @@ export async function POST(req: Request) {
     origem: "/beneficios",
     status: "pendente",
   });
-  if (salvo) return Response.json({ ok: true });
+  if (salvo) {
+    logPosthog("info", "benefits lead saved", { endpoint: "/api/beneficios" });
+    return Response.json({ ok: true });
+  }
+  logPosthog("warn", "benefits lead not saved: storage unavailable", { endpoint: "/api/beneficios" });
   if (process.env.NODE_ENV !== "production") return Response.json({ ok: true, teste: true });
   return erro(503, tr(l, "A vitrine completa ainda não está aberta. Volte em breve.", "The full list isn't open yet. Please come back soon."));
 }

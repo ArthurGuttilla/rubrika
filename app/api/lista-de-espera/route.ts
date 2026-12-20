@@ -1,6 +1,7 @@
 import { tr } from "@/lib/idioma";
 import { idioma } from "@/lib/idiomaServidor";
 import { criaLeadSchema, telefoneE164, VERSAO_POLITICA } from "@/lib/lead";
+import { logPosthog } from "@/lib/posthogLogs";
 import { salvarLead } from "@/lib/salvarLead";
 import { confereEmail, erro, excedeu, ipDe, lerCorpo } from "@/lib/servidorLead";
 
@@ -32,7 +33,11 @@ export async function POST(req: Request) {
     origem: "/",
     status: "pendente",
   });
-  if (salvo) return Response.json({ ok: true });
+  if (salvo) {
+    logPosthog("info", "waitlist lead saved", { endpoint: "/api/lista-de-espera", marketing_opt_in: Boolean(novidades) });
+    return Response.json({ ok: true });
+  }
+  logPosthog("warn", "waitlist lead not saved: storage unavailable", { endpoint: "/api/lista-de-espera" });
   if (process.env.NODE_ENV !== "production") return Response.json({ ok: true, teste: true });
   return erro(503, tr(l, "A lista de espera ainda não está aberta. Volte em breve.", "The waitlist isn't open yet. Please come back soon."));
 }

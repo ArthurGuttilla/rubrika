@@ -1,6 +1,7 @@
 "use client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import posthog from "posthog-js";
 import { AsYouType, type CountryCode } from "libphonenumber-js/mobile";
 import { useMemo, useState } from "react";
 import { useIdioma } from "../Idioma";
@@ -32,10 +33,16 @@ export function FormularioBeneficios({ aoLiberar }: { aoLiberar: (teste: boolean
     try {
       const res = await fetch("/api/beneficios", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
       const j = (await res.json()) as { ok: boolean; teste?: boolean; mensagem?: string; campo?: "nome" | "email" | "telefone" };
-      if (j.ok) aoLiberar(Boolean(j.teste));
-      else if (j.campo) setError(j.campo, { message: j.mensagem }, { shouldFocus: true });
-      else setGeral(j.mensagem ?? t("Algo deu errado. Tente de novo.", "Something went wrong. Try again."));
+      if (j.ok) {
+        posthog.capture("benefits_unlocked", { country: d.pais, test_mode: Boolean(j.teste), language: l });
+        aoLiberar(Boolean(j.teste));
+      } else {
+        posthog.capture("benefits_unlock_failed", { field: j.campo ?? null, language: l });
+        if (j.campo) setError(j.campo, { message: j.mensagem }, { shouldFocus: true });
+        else setGeral(j.mensagem ?? t("Algo deu errado. Tente de novo.", "Something went wrong. Try again."));
+      }
     } catch {
+      posthog.capture("benefits_unlock_failed", { field: null, network_error: true, language: l });
       setGeral(t("Sem conexão com o servidor. Confira sua internet e tente de novo.", "Couldn't reach the server. Check your connection and try again."));
     }
   });

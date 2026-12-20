@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { AVISOS, BENEFICIOS, CATEGORIAS, DESTAQUES, RESTANTES, type Categoria } from "@/lib/beneficios";
 import { useIdioma } from "../Idioma";
 import { Tinta } from "../Tinta";
@@ -60,7 +61,7 @@ export function Vitrine() {
           {teste && <p role="status" className="mt-5 max-w-[60ch] rounded-md bg-rubrika-100 px-4 py-3 text-[14px]">{t("Modo de teste: os dados passaram na validação, mas nada foi salvo, e a lista volta a ficar fechada ao recarregar.", "Test mode: your details passed validation, but nothing was saved, and the list locks again when you reload.")}</p>}
           <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label={t("Filtrar por categoria", "Filter by category")}>
             {(["todos", ...FILTROS] as const).map((c) => (
-              <button key={c} type="button" aria-pressed={filtro === c} onClick={() => setFiltro(c)}
+              <button key={c} type="button" aria-pressed={filtro === c} onClick={() => { setFiltro(c); posthog.capture("benefits_category_filtered", { category: c }); }}
                 className={`min-h-11 rounded-full border px-4 text-[15px] transition-colors ${filtro === c ? "border-tinta bg-tinta text-velino" : "border-pergaminho-escuro bg-white hover:border-tinta"}`}>
                 {c === "todos" ? `${t("Todos", "All")} (${BENEFICIOS.length})` : `${CATEGORIAS[l][c]} (${BENEFICIOS.filter((b) => b.categoria === c).length})`}
               </button>

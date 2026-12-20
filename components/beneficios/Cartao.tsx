@@ -1,3 +1,4 @@
+import posthog from "posthog-js";
 import { localiza, SITUACOES, type Beneficio } from "@/lib/beneficios";
 import { useIdioma } from "../Idioma";
 
@@ -42,7 +43,7 @@ export function Cartao({ b: original, grande }: { b: Beneficio; grande?: boolean
         <div className="flex gap-2"><dt>{t("No Brasil", "In Brazil")}</dt><dd>{b.brasil}</dd></div>
       </dl>
       {b.link && (
-        <a href={b.link} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex w-fit items-center gap-1 text-[14px] font-medium text-rubrika-700 hover:underline">
+        <a href={b.link} target="_blank" rel="noopener noreferrer" onClick={() => posthog.capture("benefit_official_page_clicked", { benefit_id: b.id, company: b.empresa, status: b.situacao })} className="mt-4 inline-flex w-fit items-center gap-1 text-[14px] font-medium text-rubrika-700 hover:underline">
           {t("Página oficial", "Official page")} <span aria-hidden>↗</span><span className="sr-only">{t("(abre em nova aba)", "(opens in a new tab)")}</span>
         </a>
       )}

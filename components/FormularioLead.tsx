@@ -2,6 +2,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import posthog from "posthog-js";
 import { AsYouType, type CountryCode } from "libphonenumber-js/mobile";
 import { criaLeadSchema, PAISES, pedeResponsavel, sugestaoEmail, type Lead, type LeadEntrada } from "@/lib/lead";
 import { useIdioma } from "./Idioma";
@@ -59,12 +60,17 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
       const res = await fetch("/api/lista-de-espera", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
       const j = (await res.json()) as { ok: boolean; teste?: boolean; mensagem?: string; campo?: keyof LeadEntrada };
       if (j.ok) {
+        posthog.capture("waitlist_signed_up", { country: d.pais, education_level: d.nivel, is_guardian: d.responsavel, marketing_opt_in: d.novidades, test_mode: Boolean(j.teste), language: l });
         setFim({ nome: d.nome.split(" ")[0], teste: Boolean(j.teste) });
         aoEnviar?.();
       }
-      else if (j.campo) setError(j.campo, { message: j.mensagem }, { shouldFocus: true });
-      else setGeral(j.mensagem ?? t("Algo deu errado. Tente de novo.", "Something went wrong. Try again."));
+      else {
+        posthog.capture("waitlist_submit_failed", { field: j.campo ?? null, language: l });
+        if (j.campo) setError(j.campo, { message: j.mensagem }, { shouldFocus: true });
+        else setGeral(j.mensagem ?? t("Algo deu errado. Tente de novo.", "Something went wrong. Try again."));
+      }
     } catch {
+      posthog.capture("waitlist_submit_failed", { field: null, network_error: true, language: l });
       setGeral(t("Sem conexão com o servidor. Confira sua internet e tente de novo.", "Couldn't reach the server. Check your connection and try again."));
     }
   });
