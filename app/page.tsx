@@ -10,16 +10,16 @@ import { MundoMudou } from "@/components/secoes/MundoMudou";
 export default function Pagina() {
   return (
     <>
-      <Hero />
-      <MundoMudou />
-      <AteAgora />
-      <Formatos />
-      <AulaAoVivo />
-      <DepoisDoSinal />
-      <ParaQuem />
-      <Confianca />
-      <ChamadaBeneficios />
-      <ListaDeEspera />
+      <div data-secao="abertura"><Hero /></div>
+      <div data-secao="mundo_mudou"><MundoMudou /></div>
+      <div data-secao="ate_agora"><AteAgora /></div>
+      <div data-secao="formatos"><Formatos /></div>
+      <div data-secao="aula_ao_vivo"><AulaAoVivo /></div>
+      <div data-secao="depois_do_sinal"><DepoisDoSinal /></div>
+      <div data-secao="para_quem"><ParaQuem /></div>
+      <div data-secao="principios"><Confianca /></div>
+      <div data-secao="beneficios"><ChamadaBeneficios /></div>
+      <div data-secao="lista_de_espera"><ListaDeEspera /></div>
     </>
   );
 }

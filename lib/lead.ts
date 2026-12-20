@@ -2,7 +2,7 @@ import { z } from "zod";
 import parsePhone, { type CountryCode } from "libphonenumber-js/mobile";
 import { tr, type Idioma } from "./idioma";
 
-export const VERSAO_POLITICA = "rascunho-2026-12";
+export const VERSAO_POLITICA = "2026-12-19";
 
 /** [código, bandeira, DDI, nome em português, nome em inglês] */
 export const PAISES = [

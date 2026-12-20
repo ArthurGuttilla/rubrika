@@ -1,4 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { novoCodigo } from "./codigo";
 
 export type LeadRegistro = {
   nome: string;
@@ -13,25 +14,32 @@ export type LeadRegistro = {
   consentimento_marketing: string | null;
   origem: "/" | "/beneficios";
   status: "pendente";
+  /** Código de quem convidou. Só é guardado se existir. */
+  convite?: string;
 };
 
 /**
- * Grava o cadastro no D1 (binding DB, ver wrangler.jsonc).
- * Quem já está na mesma lista, pelo e-mail ou pelo telefone, não é gravado de novo,
- * mas a resposta é a mesma, para não revelar quem já se cadastrou.
+ * Grava o cadastro no D1 (binding DB, ver wrangler.jsonc) e devolve o código de convite.
+ * Quem já está na mesma lista, pelo e-mail ou pelo telefone, não é gravado de novo. O código antigo
+ * só volta para quem informa o mesmo e-mail e o mesmo telefone; nos outros casos a resposta é um "ok" sem código.
  */
-export async function salvarLead(r: LeadRegistro): Promise<boolean> {
+export async function salvarLead(r: LeadRegistro): Promise<{ codigo?: string } | null> {
   try {
     const { env } = await getCloudflareContext({ async: true });
-    await env.DB.prepare(
-      `INSERT OR IGNORE INTO leads (origem, nome, email, telefone_e164, perfil, nivel, instituicao, responsavel, consentimento_privacidade, consentimento_marketing, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    const email = r.email.toLowerCase();
+    const codigo = r.origem === "/" ? novoCodigo() : null;
+    const { meta } = await env.DB.prepare(
+      `INSERT OR IGNORE INTO leads (origem, nome, email, telefone_e164, perfil, nivel, instituicao, responsavel, consentimento_privacidade, consentimento_marketing, status, codigo, indicado_por)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT codigo FROM leads WHERE codigo = ?))`,
     )
-      .bind(r.origem, r.nome, r.email.toLowerCase(), r.telefone_e164, r.perfil ?? null, r.nivel ?? null, r.instituicao ?? null, r.responsavel == null ? null : Number(r.responsavel), JSON.stringify(r.consentimento_privacidade), r.consentimento_marketing, r.status)
+      .bind(r.origem, r.nome, email, r.telefone_e164, r.perfil ?? null, r.nivel ?? null, r.instituicao ?? null, r.responsavel == null ? null : Number(r.responsavel), JSON.stringify(r.consentimento_privacidade), r.consentimento_marketing, r.status, codigo, r.convite ?? null)
       .run();
-    return true;
+    if (!codigo) return {};
+    if (meta.changes) return { codigo };
+    const antigo = await env.DB.prepare("SELECT codigo FROM leads WHERE origem = ? AND email = ? AND telefone_e164 = ?").bind(r.origem, email, r.telefone_e164).first<{ codigo: string | null }>();
+    return { codigo: antigo?.codigo ?? undefined };
   } catch (e) {
     console.error("salvarLead", e);
-    return false;
+    return null;
   }
 }

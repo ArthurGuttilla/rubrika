@@ -1,6 +1,10 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { EMOJIS, type EventoAula } from "@/lib/aula";
+import { novoCodigo } from "@/lib/codigo";
+import { mede } from "@/lib/medicao";
 import { useCena } from "@/lib/useCena";
+import qrcode from "qrcode-generator";
 import { useIdioma } from "../Idioma";
 import { Simbolo } from "../Marca";
 import { Tinta } from "../Tinta";
@@ -8,12 +12,12 @@ import { Tinta } from "../Tinta";
 const ETAPAS = {
   pt: [
     ["Passador de slides", "O celular do professor vira o controle. Toque nas setas."],
-    ["Entrar e interagir", "Aponte a câmera e a aula vai para a mão do aluno. Reações e dúvidas sobem na tela, sem interromper."],
+    ["Entrar e interagir", "Aponte a câmera do seu celular e entre nesta aula agora. O que você tocar sobe na tela."],
     ["Torneio", "A revisão virou jogo."],
   ],
   en: [
     ["Slide clicker", "The teacher's phone becomes the remote. Tap the arrows."],
-    ["Join and interact", "Point the camera and the class lands in the student's hand. Reactions and questions pop up on screen without interrupting."],
+    ["Join and interact", "Point your phone's camera and join this class right now. Whatever you tap pops up on screen."],
     ["Tournament", "Review turned into a game."],
   ],
 } as const;
@@ -24,29 +28,73 @@ const SLIDES = {
   pt: [["Fotossíntese", "Como a planta transforma luz em alimento"], ["O que entra", "Luz, água e gás carbônico"], ["O que sai", "Glicose e oxigênio"]],
   en: [["Photosynthesis", "How plants turn light into food"], ["What goes in", "Light, water and carbon dioxide"], ["What comes out", "Glucose and oxygen"]],
 } as const;
-const EMOJIS = ["😮", "💡", "🤔", "❤️", "👏"];
 
-function Slide({ n, mini }: { n: number; mini?: boolean }) {
+function Slide({ n, mini, alto }: { n: number; mini?: boolean; alto?: boolean }) {
   const { l } = useIdioma();
   return (
-    <div key={n} className={`entra flex size-full flex-col justify-center bg-velino text-tinta ${mini ? "p-4" : "p-6 lg:p-14"}`}>
+    <div key={n} className={`entra flex size-full flex-col justify-center bg-velino text-tinta ${mini ? "p-4" : "p-6 lg:p-14"} ${alto ? "lg:!pb-[190px]" : ""}`}>
       <p className={`leading-[1] font-medium tracking-[-0.035em] ${mini ? "text-[19px]" : "text-[30px] lg:text-[64px]"}`}>{SLIDES[l][n][0]}</p>
       <p className={`mt-[0.6em] text-sepia ${mini ? "text-[12px] leading-snug" : "text-[14px] lg:max-w-[24ch] lg:text-[22px] lg:leading-snug"}`}>{SLIDES[l][n][1]}</p>
     </div>
   );
 }
 
-function QR() {
+/** QR Code de verdade: abre /aula/CÓDIGO no celular de quem está vendo a página. */
+function QR({ link }: { link: string }) {
   const { t } = useIdioma();
-  const c: string[] = [];
-  const canto = (x: number, y: number) => (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
-  for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (!canto(x, y) && (x * 7 + y * 13 + x * y * 3) % 5 < 2) c.push(`M${x} ${y}h1v1h-1z`);
+  const { d, n } = useMemo(() => {
+    if (!link) return { d: "", n: 25 };
+    const q = qrcode(0, "L");
+    q.addData(link);
+    q.make();
+    const n = q.getModuleCount();
+    let d = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+    return { d, n };
+  }, [link]);
   return (
-    <svg viewBox="-1 -1 23 23" className="size-full rounded-sm bg-white" shapeRendering="crispEdges" role="img" aria-label={t("QR Code ilustrativo da aula", "Sample QR code for the class")}>
-      <path d={c.join("")} fill="#1F1A17" />
-      {[[0, 0], [14, 0], [0, 14]].map(([x, y]) => <path key={`${x}-${y}`} fill="#1F1A17" fillRule="evenodd" d={`M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`} />)}
+    <svg viewBox={`-3 -3 ${n + 6} ${n + 6}`} className="size-full rounded-sm bg-white" shapeRendering="crispEdges" role="img" aria-label={t("QR Code para entrar na aula com o celular", "QR code to join the class with your phone")}>
+      <path d={d} fill="#1F1A17" />
     </svg>
   );
+}
+
+/** Enquanto a seção está na tela, pergunta ao servidor o que o celular tocou. Mais devagar até alguém entrar. */
+function useCelular(ref: RefObject<HTMLElement | null>, aoTocar: (e: EventoAula) => void) {
+  const [sala, setSala] = useState("");
+  const [conectado, setConectado] = useState(false);
+  const cb = useRef(aoTocar);
+  useEffect(() => { cb.current = aoTocar; });
+  useEffect(() => setSala(novoCodigo()), []);
+  useEffect(() => {
+    if (!sala) return;
+    let visivel = false, ultimo = 0, dentro = false, ativoEm = 0, timer: ReturnType<typeof setTimeout> | undefined, parou = false, ocupado = false;
+    const pergunta = async () => {
+      timer = undefined;
+      // sem ninguém por 4 minutos, descansa até a seção voltar à tela
+      if (parou || ocupado || !visivel || document.hidden || Date.now() - ativoEm > 240_000) return;
+      ocupado = true;
+      let espera = dentro ? 700 : 2000;
+      try {
+        const r = await fetch(`/api/aula/${sala}?depois=${ultimo}`);
+        if (!r.ok) espera = 8000;
+        else for (const e of ((await r.json()) as { eventos: EventoAula[] }).eventos) {
+          ultimo = e.id;
+          ativoEm = Date.now();
+          if (!dentro) { dentro = true; setConectado(true); mede("celular_entrou_na_aula"); }
+          if (!parou) cb.current(e);
+        }
+      } catch { espera = 8000; }
+      ocupado = false;
+      if (!parou && !timer) timer = setTimeout(pergunta, espera);
+    };
+    const retoma = () => { if (visivel && !document.hidden && !timer && !ocupado) { ativoEm = Date.now(); void pergunta(); } };
+    const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; retoma(); });
+    io.observe(ref.current!);
+    document.addEventListener("visibilitychange", retoma);
+    return () => { parou = true; clearTimeout(timer); io.disconnect(); document.removeEventListener("visibilitychange", retoma); };
+  }, [sala, ref]);
+  return { link: sala && `${location.origin}/aula/${sala}`, conectado };
 }
 
 const PODIO = [["2º", "Caio", "740", 58, "#8B1E32"], ["1º", "Lia", "820", 80, "#e5203f"], ["3º", "Noa", "690", 44, "#2B4C8C"]] as const;
@@ -90,6 +138,12 @@ export function AulaAoVivo() {
     if (mao) setMaos((m) => m + 1);
     setTimeout(() => setVoando((v) => v.filter((x) => x.id !== id)), 2700);
   }, []);
+
+  const { link, conectado } = useCelular(ref, (e) => {
+    if (e.tipo === "reacao") solta(EMOJIS[e.valor]);
+    else if (e.tipo === "duvida") solta("✋", true);
+    else if (e.tipo === "slide") setSlide(e.valor);
+  });
 
   // Ao chegar na aba, a turma reage sozinha uma vez, para mostrar como funciona.
   useEffect(() => {
@@ -136,16 +190,17 @@ export function AulaAoVivo() {
             <div className="relative size-full [transform-style:preserve-3d]">
               <div className="absolute top-0 left-0 h-[210px] w-full lg:top-[14px] lg:left-[170px] lg:h-[525px] lg:w-[840px]">
                 <div className="relative size-full overflow-hidden rounded-[20px] border-[8px] border-noite bg-velino shadow-3 lg:rounded-[30px] lg:border-[12px]">
-                  {etapa === 2 ? <Podio /> : <Slide n={slide} />}
+                  {etapa === 2 ? <Podio /> : <Slide n={slide} alto={etapa === 1} />}
                   {etapa < 2 && <Simbolo pulso={voando.at(-1)?.id ?? 0} className="absolute top-4 right-4 h-5 w-auto lg:top-9 lg:right-10 lg:h-11" />}
                   {etapa === 0 && <p className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 lg:bottom-6" aria-hidden>{[0, 1, 2].map((i) => <i key={i} className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-6 bg-viva" : "w-1.5 bg-tinta/25"}`} />)}</p>}
+                  {conectado && <p role="status" className="carimbo absolute top-3 left-5 flex items-center gap-2 rounded-full bg-tinta px-3 py-1.5 text-[12px] font-medium text-velino lg:top-9 lg:left-12 lg:px-5 lg:py-2.5 lg:text-[18px]"><i aria-hidden className="size-2 rounded-full bg-viva lg:size-2.5" />{t("Seu celular está na aula", "Your phone is in the class")}</p>}
                   <div aria-hidden className="pointer-events-none absolute right-8 bottom-4 [--sobe:-150px] lg:right-[230px] lg:bottom-12 lg:[--sobe:-330px]">
                     {voando.map((v) => v.mao
                       ? <span key={v.id} className="voa absolute right-0 bottom-0 flex items-center gap-1.5 rounded-full bg-viva py-1.5 pr-3 pl-2 text-[13px] font-medium whitespace-nowrap text-white shadow-2 lg:py-2.5 lg:pr-5 lg:pl-3 lg:text-[18px]" style={{ "--dx": `${v.dx}px` } as CSSProperties}><span className="text-[18px] lg:text-[26px]">✋</span>{t("Dúvida anônima", "Anonymous question")}</span>
                       : <span key={v.id} className="voa absolute right-0 bottom-0 grid size-10 place-items-center rounded-full bg-white text-[20px] shadow-2 lg:size-14 lg:text-[28px]" style={{ "--dx": `${v.dx}px` } as CSSProperties}>{v.e}</span>)}
                   </div>
                 </div>
-                {etapa === 1 && <div className="pulsa absolute bottom-5 left-5 size-[62px] rounded-sm lg:bottom-12 lg:left-12 lg:size-[130px]"><QR /></div>}
+                {etapa === 1 && <div className="pulsa absolute bottom-5 left-5 size-[62px] rounded-sm lg:bottom-9 lg:left-12 lg:size-[170px]"><QR link={link} /></div>}
               </div>
 
               <div className={`${CELULAR} bottom-0 left-[60px] border-[#2a201e] bg-noite text-velino lg:bottom-[6px] lg:left-[40px] ${prof ? "" : "max-lg:pointer-events-none max-lg:opacity-0"}`} style={pose(prof, 1)}>
@@ -164,7 +219,7 @@ export function AulaAoVivo() {
 
               <div className={`${CELULAR} bottom-0 left-[60px] border-noite bg-white lg:bottom-[6px] lg:left-[924px] ${prof ? "max-lg:pointer-events-none max-lg:opacity-0" : ""}`} style={pose(!prof, -1)}>
                 {etapa === 0 ? (
-                  <div className="grid flex-1 content-center justify-items-center gap-4 text-center"><div className="size-28"><QR /></div><p className="text-[14px] leading-snug text-sepia">{t("Aponte a câmera para entrar na aula", "Point your camera to join the class")}</p></div>
+                  <div className="grid flex-1 content-center justify-items-center gap-4 text-center"><div className="size-36"><QR link={link} /></div><p className="text-[14px] leading-snug text-sepia">{t("Aponte a câmera para entrar na aula", "Point your camera to join the class")}</p></div>
                 ) : etapa === 2 ? (
                   <div className="entra flex min-h-0 flex-1 flex-col gap-2">
                     <p className="mb-1 text-[17px] leading-tight font-medium">{t("Onde acontece a fotossíntese?", "Where does photosynthesis happen?")}</p>

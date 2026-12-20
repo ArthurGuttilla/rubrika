@@ -5,13 +5,13 @@ const DESCARTAVEIS = new Set(["mailinator.com", "10minutemail.com", "guerrillama
 // Limite por instância; em produção com várias instâncias, trocar por um armazenamento compartilhado.
 const JANELA = 10 * 60_000;
 const tentativas = new Map<string, number[]>();
-export function excedeu(chave: string) {
+export function excedeu(chave: string, maximo = 12) {
   const agora = Date.now();
   if (tentativas.size > 5000) tentativas.clear();
   const t = (tentativas.get(chave) ?? []).filter((x) => agora - x < JANELA);
   t.push(agora);
   tentativas.set(chave, t);
-  return t.length > 12;
+  return t.length > maximo;
 }
 
 // Consulta o MX por DNS sobre HTTPS, que funciona igual no Node e no Worker da Cloudflare.
@@ -38,7 +38,7 @@ export async function confereEmail(email: string, l: Idioma) {
   return null;
 }
 
-export async function lerCorpo(req: Request): Promise<object | null> {
+export async function lerCorpo(req: Request): Promise<Record<string, unknown> | null> {
   const corpo: unknown = await req.json().catch(() => null);
-  return corpo && typeof corpo === "object" ? corpo : null;
+  return corpo && typeof corpo === "object" ? (corpo as Record<string, unknown>) : null;
 }

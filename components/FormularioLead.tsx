@@ -1,9 +1,12 @@
 "use client";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AsYouType, type CountryCode } from "libphonenumber-js/mobile";
 import { criaLeadSchema, PAISES, pedeResponsavel, sugestaoEmail, type Lead, type LeadEntrada } from "@/lib/lead";
+import { esqueceMeuConvite, guardaMeuConvite, meuConvite, quemConvidou } from "@/lib/convidar";
+import { mede } from "@/lib/medicao";
+import { Convite } from "./Convite";
 import { useIdioma } from "./Idioma";
 import { Lacre } from "./Marca";
 import { Esperando } from "./Sinais";
@@ -37,7 +40,11 @@ function Campo({ id, rotulo, opcional, erro, ok, children, abaixo }: { id: strin
 }
 
 export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
-  const [fim, setFim] = useState<null | { nome: string; teste: boolean }>(null);
+  const [fim, setFim] = useState<null | { nome?: string; teste?: boolean; codigo?: string; inicial?: { posicao: number; convidados: number } }>(null);
+  const comecou = useRef(false);
+  // quem já se cadastrou neste navegador volta direto para o lugar na fila
+  useEffect(() => { const c = meuConvite(); if (c) setFim({ codigo: c }); }, []);
+  const sumiu = useCallback(() => { esqueceMeuConvite(); setFim(null); }, []);
   const [geral, setGeral] = useState("");
   const { l, t } = useIdioma();
   const esquema = useMemo(() => criaLeadSchema(l), [l]);
@@ -56,10 +63,12 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
   const enviar = handleSubmit(async (d) => {
     setGeral("");
     try {
-      const res = await fetch("/api/lista-de-espera", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
-      const j = (await res.json()) as { ok: boolean; teste?: boolean; mensagem?: string; campo?: keyof LeadEntrada };
+      const res = await fetch("/api/lista-de-espera", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...d, convite: quemConvidou() }) });
+      const j = (await res.json()) as { ok: boolean; teste?: boolean; codigo?: string; posicao?: number; convidados?: number; mensagem?: string; campo?: keyof LeadEntrada };
       if (j.ok) {
-        setFim({ nome: d.nome.split(" ")[0], teste: Boolean(j.teste) });
+        if (j.codigo) guardaMeuConvite(j.codigo);
+        mede("cadastro_enviado", { lista: "espera", perfil: d.perfil, por_convite: Boolean(quemConvidou()) });
+        setFim({ nome: d.nome.split(" ")[0], teste: Boolean(j.teste), codigo: j.codigo, inicial: j.posicao ? { posicao: j.posicao, convidados: j.convidados ?? 0 } : undefined });
         aoEnviar?.();
       }
       else if (j.campo) setError(j.campo, { message: j.mensagem }, { shouldFocus: true });
@@ -67,16 +76,18 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
     } catch {
       setGeral(t("Sem conexão com o servidor. Confira sua internet e tente de novo.", "Couldn't reach the server. Check your connection and try again."));
     }
-  });
+  }, (erros) => Object.keys(erros).forEach((campo) => mede("formulario_erro", { lista: "espera", campo })));
 
   if (fim)
     return (
-      <div role="status" className="grid min-h-[420px] bg-white place-content-center justify-items-center gap-5 rounded-xl p-10 text-center shadow-3">
+      <div role="status" className="grid min-h-[420px] bg-white place-content-center justify-items-center gap-5 rounded-xl p-6 text-center sm:p-10 shadow-3">
         <Lacre className="carimbo" tamanho={132} />
-        <p className="h3">{t("Pronto", "Done")}, {fim.nome}.</p>
+        <p className="h3">{fim.nome ? `${t("Pronto", "Done")}, ${fim.nome}.` : t("Você está na lista.", "You're on the list.")}</p>
         <p className="max-w-[36ch] text-sepia">
           {fim.teste ? t("Os dados passaram na validação, mas este é o modo de teste: nada foi salvo.", "Your details passed validation, but this is test mode: nothing was saved.") : t("Você está na lista de espera. Avisamos quando a Rubrika abrir.", "You're on the waitlist. We'll let you know when Rubrika opens.")}
         </p>
+        {fim.codigo && <Convite codigo={fim.codigo} inicial={fim.inicial} aoSumir={sumiu} />}
+        {fim.codigo && <button type="button" onClick={sumiu} className="text-[14px] text-sepia underline">{t("Cadastrar outra pessoa", "Sign up someone else")}</button>}
       </div>
     );
 
@@ -84,7 +95,7 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
   const { onChange: aoTelefone, ...telefone } = register("telefone");
 
   return (
-    <form onSubmit={enviar} noValidate className="relative flex flex-col gap-5 rounded-xl bg-white p-5 shadow-3 sm:p-9">
+    <form onSubmit={enviar} onFocus={() => { if (!comecou.current) { comecou.current = true; mede("formulario_iniciado", { lista: "espera" }); } }} noValidate className="relative flex flex-col gap-5 rounded-xl bg-white p-5 shadow-3 sm:p-9">
       <Campo id="nome" rotulo={t("Nome completo", "Full name")} erro={errors.nome?.message} ok={ok("nome")}>
         <input {...register("nome")} {...aria("nome")} autoComplete="name" className={entrada(!!errors.nome, ok("nome"))} />
       </Campo>
@@ -138,7 +149,7 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
       <div className="flex flex-col gap-3 text-[14px] leading-snug text-sepia">
         {pedeResponsavel(v.perfil, v.nivel) && (
           <div className="rounded-md bg-rubrika-100 p-4 text-tinta">
-            <label className="flex gap-3"><input type="checkbox" {...register("responsavel", revalida("responsavel"))} aria-describedby="responsavel-erro" className={caixa} />{t("Se você é menor de idade: tenho autorização do meu responsável para fazer este cadastro.", "If you're under 18: my parent or guardian allowed me to sign up.")}</label>
+            <label className="flex gap-3"><input type="checkbox" {...register("responsavel", revalida("responsavel"))} aria-describedby="responsavel-erro" className={caixa} />{t("Se você é menor de idade: tenho 12 anos ou mais e autorização do meu responsável para fazer este cadastro.", "If you're under 18: I'm 12 or older and my parent or guardian allowed me to sign up.")}</label>
             <Erro id="responsavel">{errors.responsavel?.message}</Erro>
           </div>
         )}

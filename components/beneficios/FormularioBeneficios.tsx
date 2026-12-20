@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AsYouType, type CountryCode } from "libphonenumber-js/mobile";
 import { useMemo, useState } from "react";
+import { mede } from "@/lib/medicao";
 import { useIdioma } from "../Idioma";
 import { criaLeadBeneficiosSchema, PAISES, sugestaoEmail, type LeadBeneficios, type LeadBeneficiosEntrada } from "@/lib/lead";
 
@@ -32,7 +33,7 @@ export function FormularioBeneficios({ aoLiberar }: { aoLiberar: (teste: boolean
     try {
       const res = await fetch("/api/beneficios", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
       const j = (await res.json()) as { ok: boolean; teste?: boolean; mensagem?: string; campo?: "nome" | "email" | "telefone" };
-      if (j.ok) aoLiberar(Boolean(j.teste));
+      if (j.ok) { mede("cadastro_enviado", { lista: "beneficios" }); aoLiberar(Boolean(j.teste)); }
       else if (j.campo) setError(j.campo, { message: j.mensagem }, { shouldFocus: true });
       else setGeral(j.mensagem ?? t("Algo deu errado. Tente de novo.", "Something went wrong. Try again."));
     } catch {

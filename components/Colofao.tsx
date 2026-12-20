@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useIdioma } from "./Idioma";
 import { Letreiro } from "./Marca";
+import { MudarMedicao } from "./Medicao";
 
 export function Colofao() {
   const { t } = useIdioma();
@@ -13,6 +14,7 @@ export function Colofao() {
             <Link href="/#lista" className="hover:underline">{t("Lista de espera", "Waitlist")}</Link>
             <Link href="/beneficios" className="hover:underline">{t("Benefícios", "Perks")}</Link>
             <Link href="/privacidade" className="hover:underline">{t("Privacidade", "Privacy")}</Link>
+            <MudarMedicao className="hover:underline" />
           </div>
         </div>
         <p className="mt-10 -mb-[0.13em] text-center text-[clamp(90px,25vw,430px)] leading-none text-rubrika-500"><Letreiro /></p>

@@ -1,3 +1,5 @@
+import { codigoValido } from "@/lib/codigo";
+import { situacaoDoConvite } from "@/lib/convite";
 import { tr } from "@/lib/idioma";
 import { idioma } from "@/lib/idiomaServidor";
 import { criaLeadSchema, telefoneE164, VERSAO_POLITICA } from "@/lib/lead";
@@ -31,8 +33,12 @@ export async function POST(req: Request) {
     consentimento_marketing: novidades ? agora : null,
     origem: "/",
     status: "pendente",
+    convite: codigoValido(corpo.convite) ? corpo.convite : undefined,
   });
-  if (salvo) return Response.json({ ok: true });
+  if (salvo) {
+    const situacao = salvo.codigo ? await situacaoDoConvite(salvo.codigo).catch(() => null) : null;
+    return Response.json({ ok: true, codigo: salvo.codigo, ...situacao });
+  }
   if (process.env.NODE_ENV !== "production") return Response.json({ ok: true, teste: true });
   return erro(503, tr(l, "A lista de espera ainda não está aberta. Volte em breve.", "The waitlist isn't open yet. Please come back soon."));
 }
