@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { useCena } from "@/lib/useCena";
 import { useIdioma } from "../Idioma";
 import { ObjetosDeFormato as Objetos } from "../Desenhos";
+import { PontoViajante, Sinal } from "../Sinais";
 import { Tinta } from "../Tinta";
 
 function Flashcard() {
@@ -117,8 +118,10 @@ export function Formatos() {
           <div className="mt-auto grid items-end gap-6 lg:grid-cols-[1fr_400px]">
             <ol className="relative hidden flex-col items-start gap-1 pl-6 lg:flex">
               <li aria-hidden className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-white/12"><span className="block w-full rounded-full bg-viva transition-[height] duration-700 ease-[var(--ease-papel)]" style={{ height: `${((ativo + 0.5) / FORMAS.length) * 100}%` }} /></li>
+              <PontoViajante ativo={ativo} />
               {FORMAS.map((x, i) => (
-                <li key={i}>
+                <li key={i} className={`flex items-center gap-3.5 transition-colors duration-300 ${i === ativo ? "text-white" : "text-white/45"}`}>
+                  <span data-sinal={i} className="block size-8 shrink-0 baixa:size-6"><Sinal n={i} vivo={i === ativo} ponto={false} className="size-full" /></span>
                   <button type="button" aria-pressed={i === ativo} onClick={() => escolher(i)} className={`py-1 text-left text-[clamp(22px,2.1vw,32px)] leading-tight baixa:!text-[21px] font-medium tracking-tight transition-colors duration-300 ${i === ativo ? "text-white" : "text-white/55 hover:text-white"}`}>
                     <Tinta tipo="sublinhado" passar grosso={5.5} seed={i + 4}>{x.nome}</Tinta>
                   </button>
@@ -130,7 +133,7 @@ export function Formatos() {
                 <span className="dado rounded-full bg-white/10 px-3 py-1.5 text-white/85">{t("fotossintese-aula-3.pdf", "photosynthesis-class-3.pdf")}</span>
                 {ativo > 0 ? <><svg viewBox="0 0 64 14" className="flecha h-3.5 w-16 shrink-0 overflow-visible text-viva" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path pathLength={1} d="M2 8C16 3 34 12 58 7" /><path pathLength={1} d="M51 2.5 59 7l-7.5 5" /></svg><span className="font-medium text-white">{f.nome}</span></> : <span>{t("o ponto de partida", "the starting point")}</span>}
               </p>
-              <p className="mb-1 text-[26px] font-medium tracking-tight lg:hidden">{f.nome}</p>
+              <p className="mb-1 flex items-center gap-2.5 text-[26px] font-medium tracking-tight lg:hidden"><Sinal key={ativo} n={ativo} vivo className="size-7" />{f.nome}</p>
               <p key={f.frase} className="chega mb-4 text-[17px] text-white/80">{f.frase}</p>
               <div className="grid items-end">
                 {saindo !== null && saindo !== ativo && <div key={"sai" + saindo} aria-hidden inert className="sai col-start-1 row-start-1 rounded-lg bg-white p-5 text-tinta shadow-3 sm:p-6">{FORMAS[saindo].demo}</div>}

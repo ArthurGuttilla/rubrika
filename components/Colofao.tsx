@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useIdioma } from "./Idioma";
+import { Letreiro } from "./Marca";
 
 export function Colofao() {
   const { t } = useIdioma();
@@ -14,7 +15,7 @@ export function Colofao() {
             <Link href="/privacidade" className="hover:underline">{t("Privacidade", "Privacy")}</Link>
           </div>
         </div>
-        <p aria-hidden className="mt-10 -mb-[0.24em] text-center font-logo text-[clamp(90px,25vw,430px)] leading-none tracking-[-0.05em] text-rubrika-500">Rubrika</p>
+        <p className="mt-10 -mb-[0.13em] text-center text-[clamp(90px,25vw,430px)] leading-none text-rubrika-500"><Letreiro /></p>
       </div>
     </footer>
   );

@@ -215,3 +215,28 @@
 @keyframes dica-seta { 0% { --a: 0; opacity: 1; transform: none; } 35%, 70% { --a: 1; opacity: 1; transform: none; } 92%, 100% { --a: 1; opacity: 0; transform: translateY(8px); } }
 /* sobre foto clara o vermelho se perde: uma sombra de tinta escura atrás da nota segura o contraste */
 .dica-sombra::before { content: ""; position: absolute; z-index: -1; inset: -48px -26px; background: radial-gradient(closest-side, rgba(18,13,12,.88), rgba(18,13,12,.7) 45%, transparent); }
+
+/* Marca: o pingo do i. Os valores são o centro do desenho da letra ı na Geist (0.1328em) menos o raio do ponto */
+.marca-pingo { top: .09em; left: .0428em; }
+
+/* Sinais de barra e ponto */
+.ponto-viaja { transition: transform .6s cubic-bezier(.3, 1.35, .5, 1), width .6s, height .6s; }
+[class*="ponto-"], .sinal-onda, .sinal-som, .sinal-vira { transform-box: fill-box; }
+.ponto-salta, .ponto-salta-uma { transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ponto-salta-uma { animation: ponto-salta .7s both; }
+  .ponto-salta { animation: ponto-repete 2.6s .6s infinite; }
+  .ponto-onda { animation: sinal-onda 1.5s .3s infinite; }
+  .ponto-desce { animation: ponto-desce 4s .6s infinite; }
+  .ponto-corre { animation: ponto-corre 4s .6s ease-in-out infinite; }
+  .sinal-vivo .sinal-onda, .sinal-onda:not(svg *) { animation: sinal-onda 1.5s infinite; }
+  .sinal-vivo .sinal-som { animation: sinal-som .9s ease-in-out infinite alternate; transform-origin: 50% 50%; }
+  .sinal-vivo .sinal-vira { animation: sinal-vira 2.6s .6s infinite; transform-origin: 50% 50%; }
+}
+@keyframes ponto-salta { 0% { transform: scale(1.15, .8); } 35% { transform: translateY(-55%) scale(.94, 1.06); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } 65% { transform: scale(1.18, .8); } 82% { transform: translateY(-14%); } 100% { transform: none; } }
+@keyframes ponto-repete { 0%, 60%, 100% { transform: none; } 68% { transform: scale(1.15, .8); } 78% { transform: translateY(-50%); } 90% { transform: scale(1.12, .85); } }
+@keyframes ponto-desce { 0%, 15%, 100% { transform: none; } 30%, 45% { transform: translateY(134%); } 60%, 85% { transform: translateY(268%); } }
+@keyframes ponto-corre { 0%, 8%, 100% { transform: none; } 75%, 85% { transform: translateX(203%); } }
+@keyframes sinal-onda { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-90%); } }
+@keyframes sinal-som { from { transform: scaleY(.45); } to { transform: scaleY(1); } }
+@keyframes sinal-vira { 0%, 55%, 100% { transform: none; } 72% { transform: scaleX(.06); } 88% { transform: none; } }

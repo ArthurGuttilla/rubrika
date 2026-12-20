@@ -1,17 +1,36 @@
-const LETRA = "M6 3h4v38H6zM13 3h4v38h-4zM17 3h6c8 0 13 4.6 13 11s-5 11-13 11h-6zM21 25c3 6 8 11 15 16-8-.5-15-5-19-13z";
+/*
+ * A marca é feita de duas peças: a barra (o texto, quem ensina) e o ponto vermelho (a rubrica, quem responde).
+ * Juntas formam o "r"; no nome por extenso, o ponto volta no pingo do "i".
+ */
+const BARRA = { width: 20, height: 64, rx: 1.5 };
+const PONTO = { cx: 40.5, cy: 15.5, r: 15.5 };
 
-/** Símbolo: R construído a partir do ¶ (haste dupla, bojo em gota, perna em ponta de pena). */
-export function Simbolo({ className }: { className?: string }) {
-  return <svg viewBox="0 0 40 44" className={className} aria-hidden fill="currentColor"><path d={LETRA} /></svg>;
+/** Símbolo: barra na cor do texto, ponto em vermelho. Cada novo `pulso` faz o ponto saltar uma vez. */
+export function Simbolo({ className = "", pulso = 0 }: { className?: string; pulso?: number }) {
+  return (
+    <svg viewBox="0 0 56 64" className={`overflow-visible ${className}`} aria-hidden fill="currentColor">
+      <rect {...BARRA} />
+      <circle key={pulso} {...PONTO} className={`text-viva ${pulso ? "ponto-salta-uma" : ""}`} />
+    </svg>
+  );
 }
 
+/** O nome em minúsculas, com o pingo do "i" trocado pelo ponto da marca. */
+export function Letreiro({ className = "" }: { className?: string }) {
+  return (
+    <span className={`font-sans leading-none font-semibold tracking-[-0.045em] ${className}`}>
+      <span className="sr-only">Rubrika</span>
+      <span aria-hidden className="whitespace-nowrap">rubr<span className="relative inline-block">ı<span className="marca-pingo absolute size-[0.18em] rounded-full bg-viva" /></span>ka</span>
+    </span>
+  );
+}
+
+/** Símbolo e nome na mesma régua: o símbolo tem a altura do "b" e do "k" da Geist (0.719em) e pisa na mesma linha. */
 export function Logotipo() {
   return (
-    <span className="inline-flex items-center gap-2">
-      <Simbolo className="h-6 w-auto text-viva" />
-      <span className="font-logo text-[22px] leading-none tracking-tight">
-        Rubrika
-      </span>
+    <span className="flex items-center gap-[0.36em] text-[25px] leading-none">
+      <Simbolo className="h-[0.719em] w-auto shrink-0" />
+      <Letreiro />
     </span>
   );
 }
@@ -29,8 +48,9 @@ export function Lacre({ className = "", tamanho = 120 }: { className?: string; t
       <path fill="url(#cera)" d="M60 4c12-2 17 7 28 10s19 9 21 20 9 15 7 27-9 15-12 26-12 17-23 18-15 10-27 9-17-8-27-13S12 91 11 79 2 64 5 52s9-14 13-25S34 13 43 11 51 5 60 4z" />
       <circle cx="60" cy="60" r="37" fill="none" stroke="#5A0F1C" strokeWidth="2.5" />
       <circle cx="60" cy="61.5" r="37" fill="none" stroke="#D9778A" opacity=".6" />
-      <path transform="translate(41.8 39.2)" fill="#D9778A" opacity=".6" d={LETRA} />
-      <path transform="translate(41 38)" fill="#5A0F1C" d={LETRA} />
+      {[["41.800 40.200", "#D9778A", 0.6], ["41 39", "#5A0F1C", 1]].map(([pos, cor, o]) => (
+        <g key={pos} transform={`translate(${pos}) scale(.66)`} fill={cor as string} opacity={o}><rect {...BARRA} /><circle {...PONTO} /></g>
+      ))}
     </svg>
   );
 }

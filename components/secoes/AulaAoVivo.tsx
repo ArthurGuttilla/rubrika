@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useCena } from "@/lib/useCena";
 import { useIdioma } from "../Idioma";
+import { Simbolo } from "../Marca";
 import { Tinta } from "../Tinta";
 
 const ETAPAS = {
@@ -136,6 +137,7 @@ export function AulaAoVivo() {
               <div className="absolute top-0 left-0 h-[210px] w-full lg:top-[14px] lg:left-[170px] lg:h-[525px] lg:w-[840px]">
                 <div className="relative size-full overflow-hidden rounded-[20px] border-[8px] border-noite bg-velino shadow-3 lg:rounded-[30px] lg:border-[12px]">
                   {etapa === 2 ? <Podio /> : <Slide n={slide} />}
+                  {etapa < 2 && <Simbolo pulso={voando.at(-1)?.id ?? 0} className="absolute top-4 right-4 h-5 w-auto lg:top-9 lg:right-10 lg:h-11" />}
                   {etapa === 0 && <p className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 lg:bottom-6" aria-hidden>{[0, 1, 2].map((i) => <i key={i} className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-6 bg-viva" : "w-1.5 bg-tinta/25"}`} />)}</p>}
                   <div aria-hidden className="pointer-events-none absolute right-8 bottom-4 [--sobe:-150px] lg:right-[230px] lg:bottom-12 lg:[--sobe:-330px]">
                     {voando.map((v) => v.mao

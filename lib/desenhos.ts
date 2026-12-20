@@ -255,12 +255,10 @@ export const LACRE: Figura = {
   linhas: [
     { pts: borda, g: 4 },
     { pts: elip(200, 150, 82, 82, -1.2, 1.03), cor: "papel", g: 2.4 },
-    { pts: reta([176, 100], [176, 202]), cor: "papel", g: 6 },
-    { pts: reta([190, 100], [190, 202]), cor: "papel", g: 6 },
-    { pts: [[190, 102], [214, 100], [232, 112], [234, 132], [218, 146], [192, 148]], cor: "papel", g: 6 },
-    { pts: [[200, 148], [216, 172], [240, 202]], cor: "papel", g: 6 },
+    { pts: ret(166, 102, 28, 98), cor: "papel", g: 3.4 },
+    { pts: elip(225, 124, 22, 22, -1.2, 1.06), cor: "papel", g: 3.4 },
   ],
-  manchas: [{ d: forma(borda.slice(0, 70)), cor: "vinho", de: 0.18 }],
+  manchas: [{ d: forma(borda.slice(0, 70)), cor: "vinho", de: 0.18 }, { d: forma([[166, 102], [194, 102], [194, 200], [166, 200]], false), cor: "papel", de: 0.6 }, { d: forma(elip(225, 124, 22, 22, 0, 1)), cor: "papel", de: 0.82 }],
 };
 
 /** Tinteiro de pé em (cx, base), com rótulo de papel e o fio vermelho da rubrica. */

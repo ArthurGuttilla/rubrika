@@ -6,6 +6,7 @@ import { AsYouType, type CountryCode } from "libphonenumber-js/mobile";
 import { criaLeadSchema, PAISES, pedeResponsavel, sugestaoEmail, type Lead, type LeadEntrada } from "@/lib/lead";
 import { useIdioma } from "./Idioma";
 import { Lacre } from "./Marca";
+import { Esperando } from "./Sinais";
 
 const PERFIS = {
   pt: [["estudante", "Estudante"], ["professor", "Professor(a)"], ["gestor", "Gestor(a)"], ["outro", "Outro"]],
@@ -151,7 +152,7 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
 
       <div aria-hidden className="absolute size-0 overflow-hidden"><input {...register("site")} tabIndex={-1} autoComplete="off" /></div>
 
-      <button type="submit" disabled={isSubmitting} className="btn btn-p mt-1 w-full">{isSubmitting ? t("Enviando…", "Sending…") : t("Entrar na lista de espera", "Join the waitlist")}</button>
+      <button type="submit" disabled={isSubmitting} className="btn btn-p mt-1 w-full">{isSubmitting ? <>{t("Enviando", "Sending")} <Esperando /></> : t("Entrar na lista de espera", "Join the waitlist")}</button>
       <p role="alert" className="text-[14px] text-rubrika-700 empty:hidden">{geral && `⚠ ${geral}`}</p>
     </form>
   );
