@@ -40,7 +40,7 @@ export function Medicao() {
     document.querySelectorAll("[data-secao]").forEach((s) => io.observe(s));
     const clique = (e: MouseEvent) => {
       const a = (e.target as Element).closest?.('a[href="/#lista"], a[href="#lista"]');
-      if (a) mede("clicou_lista_de_espera", { lugar: a.closest("#menu") ? "menu" : a.closest("header") ? "cabecalho" : a.closest("footer") ? "rodape" : "pagina" });
+      if (a) mede("clicou_lista_de_espera", { lugar: a.closest("#menu") ? "menu" : a.closest("header") ? "cabecalho" : "pagina" });
     };
     addEventListener("click", clique, true);
     return () => { io.disconnect(); removeEventListener("click", clique, true); };
