@@ -101,7 +101,8 @@
 
 /* ---------- Cenas presas ao scroll ----------
    useCena escreve --p (0 a 1) na seção; .ramp converte --p em --a a partir de --de, durante --dur. */
-.cena { --p: 0; height: var(--h); position: relative; }
+.cena { --p: 0; --ritmo: 1; height: calc(100vh + (var(--h) - 100vh) * var(--ritmo)); position: relative; }
+@media (min-width: 1024px) { .cena { --ritmo: 1.25; } } /* no computador a roda anda mais: cada etapa ganha mais rolagem */
 .palco { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .ramp { --a: clamp(0, calc((var(--p) - var(--de)) / var(--dur)), 1); }
 
