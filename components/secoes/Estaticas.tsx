@@ -6,14 +6,15 @@ import { Nota, Tinta } from "../Tinta";
 
 const DIAS = { pt: ["Seg", "Ter", "Qua", "Qui", "Sex"], en: ["Mon", "Tue", "Wed", "Thu", "Fri"] };
 
-export function DepoisDoSinal() {
+/** Crônica: a aula gravada vira resumo, com a data errada riscada pela Rubrika. */
+export function AulaConferida() {
   const { l, t } = useIdioma();
   return (
     <section className="secao overflow-x-clip bg-pergaminho">
       <div className="folio">
-        <h2 className="h1">{t("A aula continua", "Class goes on")}<br /><Tinta key={l} tipo="duplo" grosso={10}>{t("depois do sinal.", "after the bell.")}</Tinta></h2>
+        <h2 className="h1">{t("A aula vira resumo.", "Class becomes a summary.")}<br /><Tinta key={l} tipo="duplo" grosso={10}>{t("Conferido.", "Fact-checked.")}</Tinta></h2>
 
-        <div className="mt-24 grid gap-x-16 gap-y-10 lg:mt-36 lg:grid-cols-[300px_1fr]">
+        <div className="mt-20 grid gap-x-16 gap-y-10 lg:mt-28 lg:grid-cols-[300px_1fr]">
           <div>
             <h3 className="h3">{t("Crônica", "Chronicle")}</h3>
             <p className="mt-2 text-sepia">{t("A aula gravada vira resumo, com a checagem dos fatos feita antes de chegar ao aluno.", "The recorded class becomes a summary, fact-checked before it reaches students.")}</p>
@@ -30,8 +31,19 @@ export function DepoisDoSinal() {
             <p className="mt-10 max-w-[52ch] text-[17px] text-sepia">{t("A data dita na aula difere da fonte. A Rubrika aponta, e o professor decide antes de publicar.", "The date said in class doesn't match the source. Rubrika flags it, and the teacher decides before publishing.")}</p>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
 
-        <div className="mt-28 grid gap-6 lg:mt-40 lg:grid-cols-[1.25fr_1fr]">
+export function DepoisDoSinal() {
+  const { l, t } = useIdioma();
+  return (
+    <section className="secao overflow-x-clip bg-pergaminho">
+      <div className="folio">
+        <h2 className="h1">{t("A aula continua", "Class goes on")}<br /><Tinta key={l} tipo="duplo" grosso={10}>{t("depois do sinal.", "after the bell.")}</Tinta></h2>
+
+        <div className="mt-16 grid gap-6 lg:mt-24 lg:grid-cols-[1.25fr_1fr]">
           <article className="surge rounded-xl bg-white p-7 shadow-2 lg:p-12">
             <h3 className="h3">{t("Marginália", "Marginalia")}</h3>
             <p className="mt-2 text-sepia">{t("Escreva nas margens, como os grandes leitores.", "Write in the margins, like great readers do.")}</p>

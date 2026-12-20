@@ -39,7 +39,7 @@ export function Medicao() {
     }), { rootMargin: "-45% 0px -45% 0px" }); // conta quando a seção cruza o meio da tela
     document.querySelectorAll("[data-secao]").forEach((s) => io.observe(s));
     const clique = (e: MouseEvent) => {
-      const a = (e.target as Element).closest?.('a[href="/#lista"], a[href="#lista"]');
+      const a = (e.target as Element).closest?.('a[href$="#lista"]');
       if (a) mede("clicou_lista_de_espera", { lugar: a.closest("#menu") ? "menu" : a.closest("header") ? "cabecalho" : "pagina" });
     };
     addEventListener("click", clique, true);

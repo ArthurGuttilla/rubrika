@@ -29,24 +29,29 @@ function IdiomaDiscreto() {
 
 export function Nav() {
   const [aberto, setAberto] = useState(false);
-  const [lista, setLista] = useState(false); // "Para quem" no menu de cima
-  const [listaMovel, setListaMovel] = useState(false); // "Para quem" no menu sanduíche
+  const [lista, setLista] = useState<string | null>(null); // a lista aberta no menu de cima: "publicos" ou "conteudo"
+  const [listaMovel, setListaMovel] = useState<string | null>(null); // a mesma coisa no menu sanduíche
   const caixa = useRef<HTMLDivElement>(null);
   const pagina = usePathname();
   const { t } = useIdioma();
   const publicos = [
-    ["/#alunos", t("Alunos", "Students")],
-    ["/#professores", t("Professores", "Teachers")],
-    ["/#instituicoes", t("Instituições", "Institutions")],
+    ["/student", t("Alunos", "Students")],
+    ["/teachers", t("Professores", "Teachers")],
+    ["/institutions", t("Instituições", "Institutions")],
   ] as const;
   const comoFunciona = ["/#formas", t("Como funciona", "How it works")] as const;
-  const beneficios = ["/perks", t("Benefícios", "Perks")] as const;
+  const listas = [
+    { id: "publicos", nome: t("Para quem", "Who it's for"), itens: publicos },
+    { id: "conteudo", nome: t("Conteúdo", "Resources"), itens: [["/perks", t("Benefícios", "Perks")], ["/blog", "Blog"]] },
+  ] as const;
+  // as páginas com formulário próprio levam à lista delas, com o perfil já marcado
+  const espera = `${publicos.some(([h]) => h === pagina) ? pagina : "/"}#lista`;
 
   // A lista fecha com Esc ou com um clique fora dela.
   useEffect(() => {
     if (!lista) return;
-    const fora = (e: PointerEvent) => { if (!caixa.current?.contains(e.target as Node)) setLista(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setLista(false); };
+    const fora = (e: PointerEvent) => { if (!caixa.current?.contains(e.target as Node)) setLista(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setLista(null); };
     document.addEventListener("pointerdown", fora);
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", fora); document.removeEventListener("keydown", esc); };
@@ -61,33 +66,34 @@ export function Nav() {
     scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
 
-  const fecha = () => { setAberto(false); setListaMovel(false); setLista(false); };
+  const fecha = () => { setAberto(false); setListaMovel(null); setLista(null); };
 
   return (
     <header className="fixed inset-x-0 top-4 z-50 px-4">
       <nav aria-label={t("Principal", "Main")} className="vidro-noite mx-auto max-w-[1080px] rounded-[28px] text-velino">
         <div className="flex h-14 items-center justify-between pr-1.5 pl-5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <Link href="/" onClick={inicio} className="flex h-full items-center justify-self-start" aria-label={t("Rubrika, voltar ao início", "Rubrika, back to top")}><Logotipo /></Link>
-          <div className="hidden items-center gap-8 text-[15px] lg:flex">
+          <div ref={caixa} className="hidden items-center gap-8 text-[15px] lg:flex">
             <Link href={comoFunciona[0]} className="py-2 whitespace-nowrap"><Tinta tipo="sublinhado" passar grosso={4} seed={1}>{comoFunciona[1]}</Tinta></Link>
-            <div ref={caixa} className="relative">
-              <button type="button" aria-expanded={lista} aria-controls="publicos" onClick={() => setLista(!lista)} className="flex items-center gap-1.5 py-2 whitespace-nowrap">
-                <Tinta tipo="sublinhado" passar grosso={4} seed={2}>{t("Para quem", "Who it's for")}</Tinta><Seta aberto={lista} />
-              </button>
-              {lista && (
-                <ul id="publicos" className="vidro-noite cai absolute top-[calc(100%+14px)] left-1/2 min-w-[210px] -translate-x-1/2 rounded-[20px] p-1.5">
-                  {publicos.map(([h, x], i) => (
-                    <li key={h}><Link href={h} onClick={fecha} className="block rounded-[14px] px-4 py-2.5 transition-colors hover:bg-white/10"><Tinta tipo="sublinhado" passar grosso={4} seed={i + 3}>{x}</Tinta></Link></li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <Link href={beneficios[0]} className="py-2 whitespace-nowrap"><Tinta tipo="sublinhado" passar grosso={4} seed={6}>{beneficios[1]}</Tinta></Link>
+            {listas.map(({ id, nome, itens }, n) => (
+              <div key={id} className="relative">
+                <button type="button" aria-expanded={lista === id} aria-controls={id} onClick={() => setLista(lista === id ? null : id)} className="flex items-center gap-1.5 py-2 whitespace-nowrap">
+                  <Tinta tipo="sublinhado" passar grosso={4} seed={n + 2}>{nome}</Tinta><Seta aberto={lista === id} />
+                </button>
+                {lista === id && (
+                  <ul id={id} className="vidro-noite cai absolute top-[calc(100%+14px)] left-1/2 min-w-[210px] -translate-x-1/2 rounded-[20px] p-1.5">
+                    {itens.map(([h, x], i) => (
+                      <li key={h}><Link href={h} onClick={fecha} aria-current={pagina === h ? "page" : undefined} className="block rounded-[14px] px-4 py-2.5 transition-colors hover:bg-white/10"><Tinta tipo="sublinhado" passar grosso={4} seed={i + 4}>{x}</Tinta></Link></li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
           </div>
           <div className="flex items-center gap-1 justify-self-end lg:gap-1.5">
             <SeletorIdioma className="mr-1 max-lg:hidden" />
-            <Link href="/#lista" className="btn btn-claro !min-h-11 !px-5 max-lg:!hidden">{t("Lista de espera", "Join the waitlist")}</Link>
-            <Link href="/#lista" onClick={fecha} aria-label={t("Participar da lista de espera", "Join the waitlist")} className={`btn btn-p !min-h-9 !px-4 !text-[14px] lg:!hidden ${aberto ? "!hidden" : ""}`}>{t("Participar", "Join")}</Link>
+            <Link href={espera} className="btn btn-claro !min-h-11 !px-5 max-lg:!hidden">{t("Lista de espera", "Join the waitlist")}</Link>
+            <Link href={espera} onClick={fecha} aria-label={t("Participar da lista de espera", "Join the waitlist")} className={`btn btn-p !min-h-9 !px-4 !text-[14px] lg:!hidden ${aberto ? "!hidden" : ""}`}>{t("Participar", "Join")}</Link>
             <button type="button" className="grid size-11 place-items-center rounded-full lg:hidden" aria-expanded={aberto} aria-controls="menu" aria-label={aberto ? t("Fechar menu", "Close menu") : t("Abrir menu", "Open menu")} onClick={() => setAberto(!aberto)}>
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
                 <path d={aberto ? "M6 6l12 12M18 6L6 18" : "M4 9h16M4 15h16"} />
@@ -98,16 +104,19 @@ export function Nav() {
         {aberto && (
           <div id="menu" className="flex flex-col px-5 pb-5 text-xl lg:hidden">
             <Link href={comoFunciona[0]} className="w-fit py-2.5" onClick={fecha}><Tinta tipo="sublinhado" passar grosso={4.5} seed={11}>{comoFunciona[1]}</Tinta></Link>
-            <button type="button" aria-expanded={listaMovel} aria-controls="publicos-movel" onClick={() => setListaMovel(!listaMovel)} className="flex items-center gap-2 py-2.5 text-left">
-              <Tinta tipo="sublinhado" passar grosso={4.5} seed={12}>{t("Para quem", "Who it's for")}</Tinta><Seta aberto={listaMovel} />
-            </button>
-            {listaMovel && (
-              <div id="publicos-movel" className="cai mb-1 flex flex-col items-start border-l border-white/20 pl-4 text-[18px]">
-                {publicos.map(([h, x], i) => <Link key={h} href={h} className="py-2 text-white/85" onClick={fecha}><Tinta tipo="sublinhado" passar grosso={4} seed={13 + i}>{x}</Tinta></Link>)}
+            {listas.map(({ id, nome, itens }, n) => (
+              <div key={id}>
+                <button type="button" aria-expanded={listaMovel === id} aria-controls={`${id}-movel`} onClick={() => setListaMovel(listaMovel === id ? null : id)} className="flex w-full items-center gap-2 py-2.5 text-left">
+                  <Tinta tipo="sublinhado" passar grosso={4.5} seed={12 + n}>{nome}</Tinta><Seta aberto={listaMovel === id} />
+                </button>
+                {listaMovel === id && (
+                  <div id={`${id}-movel`} className="cai mb-1 flex flex-col items-start border-l border-white/20 pl-4 text-[18px]">
+                    {itens.map(([h, x], i) => <Link key={h} href={h} aria-current={pagina === h ? "page" : undefined} className="py-2 text-white/85" onClick={fecha}><Tinta tipo="sublinhado" passar grosso={4} seed={14 + i}>{x}</Tinta></Link>)}
+                  </div>
+                )}
               </div>
-            )}
-            <Link href={beneficios[0]} className="w-fit py-2.5" onClick={fecha}><Tinta tipo="sublinhado" passar grosso={4.5} seed={17}>{beneficios[1]}</Tinta></Link>
-            <Link href="/#lista" onClick={fecha} className="btn btn-claro mt-4 mb-2 w-full">{t("Entrar na lista de espera", "Join the waitlist")}</Link>
+            ))}
+            <Link href={espera} onClick={fecha} className="btn btn-claro mt-4 mb-2 w-full">{t("Entrar na lista de espera", "Join the waitlist")}</Link>
             <IdiomaDiscreto />
           </div>
         )}

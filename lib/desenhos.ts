@@ -294,3 +294,104 @@ export const TINTEIROS: Figura = junta(
     manchas: [{ d: forma(vane), cor: "creme", de: 0.55 }],
   },
 );
+
+/* ---------- Blog: um desenho por texto ---------- */
+
+/** A faculdade dentro da tela, com o visto vermelho de quem conferiu a regra. */
+const AVA: Figura = {
+  linhas: [
+    { pts: ret(76, 36, 248, 168), g: 4.2 },
+    { pts: poli([[76, 208], [324, 208], [362, 248], [38, 248]]), g: 4 },
+    { pts: poli([[38, 248], [44, 259], [356, 259], [362, 248]], false), g: 3 },
+    { pts: reta([166, 232], [234, 232]), cor: "suave", g: 2.4 },
+    { pts: poli([[118, 98], [200, 58], [282, 98]]), g: 3.6 },
+    { pts: elip(200, 82, 7), cor: "viva", g: 2.6 },
+    { pts: reta([126, 108], [274, 108]), g: 2.6 },
+    ...[136, 168, 220, 252].flatMap((x): Linha[] => [{ pts: reta([x, 112], [x, 170]), g: 2.8 }, { pts: reta([x + 12, 112], [x + 12, 170]), g: 2 }]),
+    { pts: poli([[190, 170], [190, 136], [210, 136], [210, 170]], false), g: 2.4 },
+    { pts: reta([122, 172], [278, 172]), g: 3 },
+    { pts: reta([112, 184], [288, 184]), g: 3 },
+    ...hach([60, 238], [140, 238], 8, [6, -14]),
+    { pts: elip(318, 196, 38), cor: "viva", g: 4 },
+    { pts: [[299, 196], [313, 212], [341, 178]], cor: "papel", g: 7 },
+  ],
+  manchas: [{ d: circ(318, 196, 37), cor: "viva", de: 0.6 }, { d: circ(200, 82, 6), cor: "viva" }],
+};
+
+/** Um quadro na parede: quem ensina no alto, circulado em vermelho, e as fileiras que escutam. */
+const cabeca = (x: number, y: number, s = 1): Linha[] => [
+  { pts: elip(x, y, 11 * s), g: 2.6 },
+  { pts: [[x - 19 * s, y + 33 * s], [x - 15 * s, y + 18 * s], [x, y + 13 * s], [x + 15 * s, y + 18 * s], [x + 19 * s, y + 33 * s]], g: 2.6 },
+];
+const SALA: Figura = {
+  linhas: [
+    { pts: reta([200, 8], [112, 42]), cor: "suave", g: 2 },
+    { pts: reta([200, 8], [288, 42]), cor: "suave", g: 2 },
+    { pts: elip(200, 8, 4), g: 2.4 },
+    { pts: ret(36, 42, 328, 226), g: 4.6 },
+    { pts: ret(54, 60, 292, 190), g: 2.4 },
+    ...hach([40, 66], [40, 250], 14, [9, -8]),
+    ...hach([350, 66], [350, 250], 14, [9, -8]),
+    ...cabeca(112, 100, 1.15),
+    { pts: poli([[82, 140], [148, 132], [152, 144], [86, 152]]), g: 3 },
+    { pts: poli([[92, 152], [98, 232], [142, 232], [142, 146]], false), g: 3.2 },
+    ...hach([100, 164], [104, 224], 5, [32, -5]),
+    ...[[204, 128], [252, 128], [300, 128]].flatMap(([x, y]) => cabeca(x, y, 0.8)),
+    { pts: reta([182, 160], [326, 160]), g: 2.6 },
+    ...[[190, 192], [244, 192], [298, 192]].flatMap(([x, y]) => cabeca(x, y)),
+    { pts: reta([164, 230], [332, 230]), g: 3 },
+    { pts: elip(114, 112, 48, 44), cor: "viva", g: 4.6 },
+  ],
+};
+
+/** O presente com fita vermelha e o capelo de formatura no lugar do laço. */
+const PRESENTE: Figura = {
+  linhas: [
+    { pts: poli([[104, 168], [296, 168], [288, 274], [112, 274]]), g: 4.2 },
+    { pts: ret(92, 134, 216, 34), g: 4 },
+    { pts: poli([[184, 168], [186, 274]], false), cor: "viva", g: 3 },
+    { pts: poli([[216, 168], [214, 274]], false), cor: "viva", g: 3 },
+    ...hach([118, 258], [172, 258], 6, [10, -20]),
+    ...hach([228, 258], [276, 258], 5, [10, -20]),
+    { pts: poli([[160, 94], [160, 126], [200, 138], [240, 126], [240, 94]], false), g: 3.4 },
+    { pts: poli([[200, 40], [298, 74], [200, 110], [102, 74]]), g: 4 },
+    { pts: [[200, 75], [244, 80], [276, 90], [280, 116]], cor: "viva", g: 3.2 },
+    { pts: poli([[274, 116], [288, 116], [292, 142], [270, 142]]), cor: "viva", g: 2.6 },
+    ...([[62, 92, 13], [340, 178, 12], [48, 208, 9], [338, 46, 9]] as const).flatMap(([x, y, s]): Linha[] => [{ pts: reta([x, y - s], [x, y + s]), cor: "viva", g: 3 }, { pts: reta([x - s, y], [x + s, y]), cor: "viva", g: 3 }]),
+  ],
+  manchas: [
+    { d: forma([[184, 134], [216, 134], [216, 168], [214, 274], [186, 274], [184, 168]], false), cor: "viva", o: 0.9 },
+    { d: forma([[160, 92], [200, 108], [240, 92], [240, 126], [200, 138], [160, 126]], false), cor: "vinho", de: 0.5 },
+    { d: forma([[200, 40], [298, 74], [200, 110], [102, 74]], false), cor: "vinho", de: 0.5 },
+    { d: forma([[274, 116], [288, 116], [292, 142], [270, 142]], false), cor: "viva" },
+  ],
+};
+
+/** O rei no tabuleiro: o caminho tracejado é a jogada imaginada antes de tocar na peça. */
+const casa = (u: number, v: number): P => { const k = 0.62 + 0.38 * v; return [200 + (u - 2.5) * 68 * k, 172 + v * 98]; };
+const rei: P[] = [[98, 226], [98, 212], [108, 204], [118, 186], [124, 152], [124, 128], [114, 124], [114, 116], [124, 112], [112, 80], [128, 70], [156, 70], [172, 80], [160, 112], [170, 116], [170, 124], [160, 128], [160, 152], [166, 186], [176, 204], [186, 212], [186, 226]];
+const peao: P[] = [[274, 206], [274, 198], [284, 192], [288, 172], [284, 168], [280, 156], [285, 145], [296, 141], [307, 145], [312, 156], [308, 168], [304, 172], [308, 192], [318, 198], [318, 206]];
+const XADREZ: Figura = {
+  linhas: [
+    { pts: poli([casa(0, 0), casa(5, 0), casa(5, 1), casa(0, 1)]), g: 4 },
+    ...[1, 2, 3, 4].map((u): Linha => ({ pts: reta(casa(u, 0), casa(u, 1)), g: 2 })),
+    ...[0.28, 0.6].map((v): Linha => ({ pts: reta(casa(0, v), casa(5, v)), g: 2 })),
+    { pts: [...rei, rei[0], rei[1]], g: 4 },
+    { pts: reta([124, 112], [160, 112]), cor: "papel", g: 2.6 },
+    { pts: reta([106, 208], [178, 208]), cor: "papel", g: 2.6 },
+    { pts: reta([142, 70], [142, 34]), cor: "viva", g: 6 },
+    { pts: reta([128, 48], [156, 48]), cor: "viva", g: 6 },
+    { pts: [...peao, peao[0], peao[1]], g: 3.4 },
+    ...tracejado([[180, 92], [214, 58], [258, 60], [288, 92], [296, 122]], "viva", 3.4),
+    { pts: poli([[284, 112], [297, 130], [308, 110]], false), cor: "viva", g: 3.6 },
+    { pts: elip(296, 200, 42, 17), cor: "viva", g: 3.6 },
+  ],
+  manchas: [
+    ...[0, 1, 2].flatMap((f) => [0, 1, 2, 3, 4].filter((u) => (u + f) % 2 === 0).map((u): Mancha => { const v = [0, 0.28, 0.6, 1]; return { d: forma([casa(u, v[f]), casa(u + 1, v[f]), casa(u + 1, v[f + 1]), casa(u, v[f + 1])], false), cor: "vinho", o: 0.9, de: 0.3 }; })),
+    { d: forma(rei, false), cor: "tinta", de: 0.5 },
+    { d: forma(peao, false), cor: "creme", de: 0.6 },
+  ],
+};
+
+export const DESENHOS_BLOG = { xadrez: XADREZ, ava: AVA, sala: SALA, presente: PRESENTE };
+export type DesenhoBlog = keyof typeof DESENHOS_BLOG;

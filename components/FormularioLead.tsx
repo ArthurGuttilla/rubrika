@@ -39,7 +39,7 @@ function Campo({ id, rotulo, opcional, erro, ok, children, abaixo }: { id: strin
   );
 }
 
-export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
+export function FormularioLead({ aoEnviar, perfil }: { aoEnviar?: () => void; /** Já vem marcado nas páginas de cada público. */ perfil?: Lead["perfil"] }) {
   const [fim, setFim] = useState<null | { nome?: string; teste?: boolean; codigo?: string; inicial?: { posicao: number; convidados: number } }>(null);
   const comecou = useRef(false);
   // quem já se cadastrou neste navegador volta direto para o lugar na fila
@@ -52,7 +52,7 @@ export function FormularioLead({ aoEnviar }: { aoEnviar?: () => void }) {
     resolver: zodResolver(esquema),
     mode: "onBlur",
     reValidateMode: "onBlur",
-    defaultValues: { nome: "", email: "", pais: l === "en" ? "US" : "BR", telefone: "", nivel: "", instituicao: "", responsavel: false, privacidade: false, novidades: false, site: "" },
+    defaultValues: { perfil, nome: "", email: "", pais: l === "en" ? "US" : "BR", telefone: "", nivel: "", instituicao: "", responsavel: false, privacidade: false, novidades: false, site: "" },
   });
   const v = watch();
   const sugestao = touchedFields.email ? sugestaoEmail(v.email) : null;

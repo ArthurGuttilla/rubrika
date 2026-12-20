@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
+import type { Lead } from "@/lib/lead";
 import { FormularioLead } from "../FormularioLead";
 import { useIdioma } from "../Idioma";
 import { CenaTinteiros } from "../Desenhos";
 import { Tinta } from "../Tinta";
 
-export function ListaDeEspera() {
+export function ListaDeEspera({ perfil }: { perfil?: Lead["perfil"] }) {
   const [pulo, setPulo] = useState(false);
   const { l, t } = useIdioma();
   return (
@@ -16,7 +17,7 @@ export function ListaDeEspera() {
           <p className="corpo-l mt-10 max-w-[40ch]">{t("Professores, alunos e escolas da lista serão os primeiros a experimentar a Rubrika.", "Teachers, students and schools on the list will be the first to try Rubrika.")}</p>
           <div className="mt-4 h-[230px] lg:h-[min(34vh,340px)]"><CenaTinteiros pulo={pulo} /></div>
         </div>
-        <FormularioLead aoEnviar={() => setPulo(true)} />
+        <FormularioLead perfil={perfil} aoEnviar={() => setPulo(true)} />
       </div>
     </section>
   );

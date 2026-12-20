@@ -185,8 +185,6 @@
 @media (min-width: 1024px) { .palco-fixo { transform: translate(-50%, -50%) scale(var(--z, 1)); } }
 
 /* Troca de cor em ParaQuem: a nova cor se espalha a partir das abas, como tinta no papel */
-.derrama { animation: derrama 800ms var(--ease-pena) both; }
-@keyframes derrama { from { clip-path: circle(0 at 14% 3%); } to { clip-path: circle(160% at 14% 3%); } }
 .enche { animation: enche 900ms var(--ease-papel) both; transform-origin: left; }
 @keyframes enche { from { transform: scaleX(0); } }
 
